@@ -1,0 +1,91 @@
+export type Publication = "draft" | "listed" | "published";
+export type VerificationStatus = "unverified" | "partial" | "verified";
+
+export type EvidenceItem = {
+  label: string;
+  href?: string;
+  note?: string;
+  verification: VerificationStatus;
+};
+
+export type ProjectVisual = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  focalPosition?: string;
+  verification: VerificationStatus;
+};
+
+export type ProjectLink = {
+  label: string;
+  href: string;
+  kind: "live" | "repo" | "reference";
+  verification: VerificationStatus;
+};
+
+export type CaseStudySection = {
+  title: string;
+  body: string;
+  annotation?: string;
+};
+
+export type Project = {
+  slug: string;
+  title: string;
+  featured: boolean;
+  featuredOrder?: number;
+  publication: Publication;
+  status?: string;
+  year?: string;
+  oneLiner?: string;
+  summary?: string;
+  role?: string;
+  domains: string[];
+  ecosystems: string[];
+  stack: string[];
+  evidence: EvidenceItem[];
+  featuredVisual?: ProjectVisual;
+  links: ProjectLink[];
+  metrics: { label: string; value: string; source?: string }[];
+  awards: { label: string; source?: string }[];
+  caseStudy?: {
+    context?: CaseStudySection;
+    problem?: CaseStudySection;
+    built?: CaseStudySection;
+    architecture?: CaseStudySection;
+    decisions?: CaseStudySection;
+    broke?: CaseStudySection;
+    verification?: CaseStudySection;
+    outcome?: CaseStudySection;
+    learned?: CaseStudySection;
+  };
+  verification: {
+    overall: VerificationStatus;
+    note?: string;
+    fields?: Partial<Record<"oneLiner" | "featuredVisual", VerificationStatus>>;
+  };
+};
+
+export type Contribution = {
+  slug: string;
+  title: string;
+  type: "upstream-pr" | "sdk" | "starter-kit" | "tutorial" | "tooling" | "research" | "talk" | "docs" | "dx" | "ecosystem";
+  ecosystem?: string;
+  year?: string;
+  status?: "draft" | "published";
+  summary?: string;
+  links: { label: string; href: string }[];
+  verification: VerificationStatus;
+};
+
+export type Experience = {
+  organization: string;
+  relationship: "employee" | "contract" | "ambassador" | "community" | "contributor" | "advisor";
+  title: string;
+  dates: string;
+  summary?: string;
+  evidence: EvidenceItem[];
+  verification: VerificationStatus;
+  published: boolean;
+};

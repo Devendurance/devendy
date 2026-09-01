@@ -1,0 +1,60 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const sourceRoot = path.join(root, "src");
+const files = [];
+const violations = [];
+const walk = (directory) => {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) walk(full);
+    else if (/\.(ts|tsx|css|html)$/.test(entry.name) && !/\.(test|spec)\.[^.]+$/.test(entry.name)) files.push(full);
+  }
+};
+walk(sourceRoot);
+files.push(path.join(root, "index.html"));
+const projectSourcePath = path.join(sourceRoot, "content", "projects.ts");
+const projectSource = fs.existsSync(projectSourcePath) ? fs.readFileSync(projectSourcePath, "utf8") : "";
+const featuredProjectAssets = [
+  "nostos-home.png",
+  "omnis-router-home.png",
+  "signal-city-home.png",
+  "providus-home.png",
+  "metron-home.png",
+];
+for (const asset of featuredProjectAssets) {
+  if (!fs.existsSync(path.join(sourceRoot, "assets", "projects", asset))) violations.push(`missing featured project asset: ${asset}`);
+}
+for (const url of [
+  "https://www.usenostos.xyz/",
+  "https://useomnis.vercel.app/",
+  "https://cmcsignalcity.vercel.app/",
+  "https://useprovidus.vercel.app/",
+  "https://usemetron.vercel.app/",
+]) {
+  if (!projectSource.includes(url)) violations.push(`missing verified featured project URL: ${url}`);
+}
+if ((projectSource.match(/imageAlt:\s*\"/g) ?? []).length !== 5) violations.push("featured project screenshots must have five alt text records");
+if ((projectSource.match(/imageAlt:\s*\"\"/g) ?? []).length > 0) violations.push("featured project screenshots must have non-empty alt text");
+if (!/featuredVisual:\s*seed\s*\?[\s\S]*?verification:\s*"verified"/.test(projectSource)) violations.push("featured project visuals must carry verified status");
+if (!projectSource.includes('kind: "live", verification: "verified"')) violations.push("featured live links must carry verified status");
+if (projectSource.match(/kind:\s*\"live\",\s*verification:\s*\"(?!verified)/g)) violations.push("featured live links cannot be unverified");
+const publicRoot = path.join(root, "public");
+if (fs.existsSync(publicRoot)) {
+  for (const entry of fs.readdirSync(publicRoot, { withFileTypes: true })) {
+    if (entry.isFile() && /\.(svg|html|txt|xml)$/.test(entry.name)) files.push(path.join(publicRoot, entry.name));
+  }
+}
+const forbidden = [/Pre-Growth Strategist/i, /before you spend/i, /high-performing/i, /converting readers/i, /viral threads?/i, /substack/i, /lovable/i];
+const emDash = /—|&mdash;|&#8212;|&#x2014;|\\u2014/;
+const unresolved = /\{\{|\}\}|\b(?:TODO|TBD|FIXME)\b/;
+for (const file of files) {
+  const text = fs.readFileSync(file, "utf8");
+  for (const pattern of forbidden) if (pattern.test(text)) violations.push(`${path.relative(root, file)} matches ${pattern}`);
+  if (emDash.test(text)) violations.push(`${path.relative(root, file)} contains an em dash`);
+  if (file.includes(`${path.sep}content${path.sep}`) && unresolved.test(text)) violations.push(`${path.relative(root, file)} contains unresolved content tokens`);
+}
+if (process.env.NODE_ENV === "production" && !process.env.VITE_SITE_URL) violations.push("VITE_SITE_URL is required for production metadata");
+if (violations.length) { console.error(violations.join("\n")); process.exit(1); }
+console.log(`Content validation passed for ${files.length} runtime files.`);

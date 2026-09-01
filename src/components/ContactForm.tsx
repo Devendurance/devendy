@@ -1,170 +1,42 @@
 import { useState } from "react";
-import { toast } from "sonner";
-
-const SERVICE_OPTIONS = [
-  "Pre-Launch Positioning Audit",
-  "Growth Architecture Review",
-  "Go-To-Market Architecture",
-  "Advisory & Consultancy Retainers",
-  "Just Saying Hi",
-];
+import type { ContactFormValues } from "@/lib/contact";
+import { validateContactForm } from "@/lib/contact";
 
 const WEB3FORMS_ACCESS_KEY = "b42c34a3-58d0-4fb7-be5b-8e95e5b4b672";
+const initialForm: ContactFormValues = { name: "", email: "", collaboration: "", projectUrl: "", message: "", botcheck: "" };
 
-const ContactForm = () => {
-  const [form, setForm] = useState({ service: "", name: "", email: "", message: "", botcheck: "" });
-  const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (form.botcheck) return; // honeypot
-    if (!form.service || !form.name || !form.email || !form.message) {
-      toast.error("Please fill in all fields.");
-      return;
-    }
-    setLoading(true);
+export default function ContactForm() {
+  const [form, setForm] = useState(initialForm);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [state, setState] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const update = (name: keyof ContactFormValues, value: string) => { setForm((current) => ({ ...current, [name]: value })); setErrors((current) => ({ ...current, [name]: "" })); };
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextErrors = validateContactForm(form);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+    setState("sending");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_ACCESS_KEY,
-          name: form.name.trim(),
-          email: form.email.trim(),
-          service: form.service,
-          message: form.message.trim(),
-          botcheck: form.botcheck,
-          subject: `New inquiry from ${form.name.trim()} — ${form.service}`,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.message || "Submission failed");
-      setSubmitted(true);
-      toast.success("Message sent! I'll be in touch soon.");
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+      const response = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, signal: controller.signal, body: JSON.stringify({ access_key: WEB3FORMS_ACCESS_KEY, name: form.name.trim(), email: form.email.trim(), service: form.collaboration, project_url: form.projectUrl.trim(), message: form.message.trim(), botcheck: form.botcheck, subject: `Technical collaboration from ${form.name.trim()}` }) });
+      const data = await response.json().catch(() => ({ success: false }));
+      if (!response.ok || !data.success) throw new Error("Submission failed");
+      setState("success");
+    } catch { setState("error"); } finally { window.clearTimeout(timeout); }
   };
-
-  if (submitted) {
-    return (
-      <div
-        className="text-center py-10 px-6 rounded-2xl border"
-        style={{
-          background:
-            "linear-gradient(135deg, hsl(0 0% 100% / 0.04), hsl(0 0% 100% / 0.01))",
-          borderColor: "hsl(0 0% 100% / 0.12)",
-          backdropFilter: "blur(14px)",
-          WebkitBackdropFilter: "blur(14px)",
-          boxShadow:
-            "inset 0 1px 0 0 hsl(0 0% 100% / 0.06), 0 0 24px 2px hsl(172 80% 40% / 0.18)",
-        }}
-      >
-        <p
-          className="text-foreground text-2xl font-bold"
-          style={{ fontFamily: "'Herotenn', 'Manrope', sans-serif" }}
-        >
-          Strategy Received.
-        </p>
-        <p className="text-muted-foreground text-sm mt-3">
-          I'll reach out within 24 hours.
-        </p>
-      </div>
-    );
-  }
-
-  const inputClasses =
-    "w-full rounded-xl px-4 py-3 text-sm outline-none transition-colors bg-card text-foreground border border-border focus:border-primary focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground";
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4 text-left">
-      <input
-        type="checkbox"
-        name="botcheck"
-        checked={!!form.botcheck}
-        onChange={(e) =>
-          setForm((prev) => ({ ...prev, botcheck: e.target.checked ? "1" : "" }))
-        }
-        tabIndex={-1}
-        autoComplete="off"
-        style={{ position: "absolute", left: "-9999px", opacity: 0, pointerEvents: "none" }}
-        aria-hidden="true"
-      />
-      <div>
-        <label htmlFor="service" className="block text-xs font-medium mb-2 text-muted-foreground">
-          What brought you here?
-        </label>
-        <select
-          id="service"
-          name="service"
-          value={form.service}
-          onChange={handleChange}
-          required
-          className={inputClasses}
-        >
-          <option value="" disabled>Select a service…</option>
-          {SERVICE_OPTIONS.map((opt) => (
-            <option key={opt} value={opt}>{opt}</option>
-          ))}
-        </select>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="name" className="block text-xs font-medium mb-2 text-muted-foreground">
-            Name
-          </label>
-          <input
-            id="name" name="name" type="text" placeholder="Your name"
-            value={form.name} onChange={handleChange} required maxLength={100}
-            className={inputClasses}
-          />
-        </div>
-        <div>
-          <label htmlFor="email" className="block text-xs font-medium mb-2 text-muted-foreground">
-            Email
-          </label>
-          <input
-            id="email" name="email" type="email" placeholder="you@example.com"
-            value={form.email} onChange={handleChange} required maxLength={255}
-            className={inputClasses}
-          />
-        </div>
-      </div>
-
-      <div>
-        <label htmlFor="message" className="block text-xs font-medium mb-2 text-muted-foreground">
-          Message
-        </label>
-        <textarea
-          id="message" name="message" rows={4}
-          placeholder="Tell me about your project, goals, or challenges…"
-          value={form.message} onChange={handleChange} required maxLength={1000}
-          className={`${inputClasses} resize-none`}
-        />
-      </div>
-
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full bg-primary text-primary-foreground font-semibold text-sm px-6 py-3.5 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50"
-      >
-        {loading ? "Sending Strategy..." : "Send Message"}
-      </button>
-    </form>
-  );
-};
-
-export default ContactForm;
+  if (state === "success") return <div className="form-success" role="status"><p className="annotation">ship note received</p><h2>Thanks. I’ll read it closely.</h2><p>Your message is on its way. Nothing else follows this form.</p><button className="text-button" type="button" onClick={() => { setForm(initialForm); setState("idle"); }}>Send another note</button></div>;
+  const inputClass = (field: string) => `form-input ${errors[field] ? "has-error" : ""}`;
+  return <form className="contact-form" onSubmit={submit} noValidate>
+    <div className="honeypot" aria-hidden="true"><label htmlFor="botcheck">Leave this empty</label><input id="botcheck" name="botcheck" value={form.botcheck} onChange={(event) => update("botcheck", event.target.value)} tabIndex={-1} autoComplete="off" /></div>
+    <div className="form-field"><label htmlFor="name">Name</label><input className={inputClass("name")} id="name" name="name" value={form.name} onChange={(event) => update("name", event.target.value)} autoComplete="name" required />{errors.name && <span className="form-error">{errors.name}</span>}</div>
+    <div className="form-field"><label htmlFor="email">Email</label><input className={inputClass("email")} id="email" name="email" type="email" value={form.email} onChange={(event) => update("email", event.target.value)} autoComplete="email" required />{errors.email && <span className="form-error">{errors.email}</span>}</div>
+    <div className="form-field"><label htmlFor="collaboration">What kind of collaboration?</label><select className={`form-input ${errors.collaboration ? "has-error" : ""}`} id="collaboration" name="collaboration" value={form.collaboration} onChange={(event) => update("collaboration", event.target.value)} required><option value="">Choose one</option><option>AI / agentic infrastructure</option><option>Developer tooling or SDKs</option><option>Technical research or education</option><option>AI × Web3 / fintech</option><option>Something else</option></select>{errors.collaboration && <span className="form-error">{errors.collaboration}</span>}</div>
+    <div className="form-field"><label htmlFor="projectUrl">Project URL <span>(optional)</span></label><input className={inputClass("projectUrl")} id="projectUrl" name="projectUrl" type="url" value={form.projectUrl} onChange={(event) => update("projectUrl", event.target.value)} placeholder="https://" />{errors.projectUrl && <span className="form-error">{errors.projectUrl}</span>}</div>
+    <div className="form-field"><label htmlFor="message">Message</label><textarea className={inputClass("message")} id="message" name="message" rows={6} value={form.message} onChange={(event) => update("message", event.target.value)} placeholder="What are you building, and where is the friction?" required />{errors.message && <span className="form-error">{errors.message}</span>}</div>
+    {state === "error" && <p className="form-error form-error-global" role="alert">The form could not send this time. Try again or use Telegram.</p>}
+    {errors.botcheck && <span className="sr-only">{errors.botcheck}</span>}
+    <button className="button button-primary form-submit" type="submit" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Send ship note"}</button>
+    <p className="form-note">By sending, you agree to be contacted about this request. Nothing else follows this form.</p>
+  </form>;
+}

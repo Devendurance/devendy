@@ -1,0 +1,9 @@
+import { describe, expect, it } from "vitest";
+import { getRouteMeta } from "@/lib/metadata";
+
+describe("route metadata", () => {
+  it("returns a route-specific title and canonical path", () => {
+    expect(getRouteMeta("/work")).toMatchObject({ title: "Work archive | Endy", path: "/work" });
+    expect(getRouteMeta("/work/nostos").title).toBe("Case study | Endy");
+  });
+});

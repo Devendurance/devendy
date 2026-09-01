@@ -1,0 +1,23 @@
+# Featured project stack design QA
+
+Date: 2026-09-01
+Reference: `C:/Users/USER/Downloads/ff08e236b606efc14b5413c228ceed90.jpg`
+Prototype views were captured locally at matching desktop, mobile, and Project 02 selected states.
+
+## Comparison
+
+- The reference uses a dominant project sheet with project tabs and layered sheets beneath it.
+- The implementation preserves that hierarchy with five stable project tabs, one readable active sheet, and shallow backing sheets.
+- The implementation uses the supplied project screenshots and verified live links while keeping Endy’s cream, ink, and accent-token system.
+- The implementation intentionally avoids the reference identity, traffic-light chrome, tape collage, and black/yellow project split.
+
+## Checks
+
+- Desktop active Nostos view inspected at 1440px.
+- Desktop OmnisRouter state inspected after selecting Project 02.
+- Mobile active Nostos view inspected at 390px.
+- Screenshot frame remains readable and keeps the active project copy first on mobile.
+- Backing sheets stay decorative and do not introduce duplicate focusable content.
+- No P0, P1, or P2 visual issues found.
+
+Final result: passed

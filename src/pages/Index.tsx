@@ -1,83 +1,66 @@
-import profileImage from "@/assets/profile.webp";
-import NavBar from "@/components/NavBar";
-import PhilosophySection from "@/components/PhilosophySection";
-import WhoThisIsForSection from "@/components/WhoThisIsForSection";
-import ServicesSection from "@/components/ServicesSection";
-import ProjectsSection from "@/components/ProjectsSection";
-import SocialProofSection from "@/components/SocialProofSection";
-import TweetsSection from "@/components/TweetsSection";
-import SubstackSection from "@/components/SubstackSection";
-import CtaFormSection from "@/components/CtaFormSection";
-import StickyCtaFab from "@/components/StickyCtaFab";
+import { useEffect, useRef } from "react";
+import { ArrowUpRight, Blocks, GitBranch, ShieldCheck } from "lucide-react";
+import gsap from "gsap";
+import { Link } from "react-router-dom";
+import { EditorialFrame } from "@/components/site/EditorialFrame";
+import { FeaturedProjectStack } from "@/components/site/FeaturedProjectStack";
+import { SectionHeading } from "@/components/site/SectionHeading";
+import { experience, contributions, getFeaturedProjects } from "@/lib/content";
 
-const Index = () => {
+export default function Index() {
+  const heroRef = useRef<HTMLDivElement>(null);
+  const featured = getFeaturedProjects();
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !heroRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(".hero-copy > *", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "power2.out" });
+    }, heroRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className="bg-background min-h-screen">
-      <NavBar />
-
-      {/* Hero — centered */}
-      <section
-        id="hero"
-        className="relative flex min-h-screen items-center justify-center px-6 pt-24 pb-12"
-      >
-        <div className="max-w-2xl w-full text-center flex flex-col items-center">
-          <div className="pfp-ring mb-8">
-            <img
-              src={profileImage}
-              alt="Endy"
-              className="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover block"
-            />
-          </div>
-          <p className="text-muted-foreground text-xs font-medium tracking-[0.2em] uppercase mb-4">
-            Pre-Growth Strategist
-          </p>
-          <h1 className="text-foreground text-5xl sm:text-6xl md:text-7xl font-extrabold leading-[1.05] tracking-tight mb-6 text-glow">
-            Endy.
-          </h1>
-          <p className="text-muted-foreground text-base md:text-lg leading-relaxed mb-10 max-w-lg">
-            I work with founders before they spend on marketing, so when they do, it actually works.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center gap-3">
-            <a
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-              className="btn-gradient inline-block font-semibold text-sm px-7 py-3 rounded-full"
-            >
-              Work With Me
-            </a>
-            <a
-              href="https://calendly.com/devendurance/30mins-with-endurance"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block border border-border text-foreground font-semibold text-sm px-7 py-3 rounded-full hover:border-primary/40 transition-colors"
-            >
-              Book a Call
-            </a>
+    <div className="page-stack">
+      <section className="hero-section" ref={heroRef} aria-labelledby="hero-title">
+        <div className="hero-copy">
+          <p className="annotation">field notes by</p>
+          <div className="hero-name" aria-label="Endy">ENDY</div>
+          <div className="hero-focus-rail" aria-label="Focus areas"><span>AI INFRASTRUCTURE</span><span>AGENTIC SYSTEMS</span><span>DEVELOPER ADOPTION</span></div>
+          <h1 id="hero-title">I build with emerging AI infrastructure, and help developers understand what it makes possible.</h1>
+          <p className="hero-subcopy">Products, tooling, and clear explanations from learning by building across agentic systems, Web3, RWA, DeFi, and fintech.</p>
+          <div className="hero-actions">
+            <Link className="button button-primary" to="/work">See the work <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </div>
         </div>
       </section>
 
-      <div id="philosophy"><PhilosophySection /></div>
-      <div id="who"><WhoThisIsForSection /></div>
-      <div id="services"><ServicesSection /></div>
-      <div id="projects"><ProjectsSection /></div>
-      <div id="social-proof"><SocialProofSection /></div>
-      <div id="tweets"><TweetsSection /></div>
-      <div id="substack"><SubstackSection /></div>
-      <div id="contact"><CtaFormSection /></div>
+      <EditorialFrame label="SELECTED WORK" annotation="five projects / one editorial cut" aside={<span className="frame-count">{featured.length} / 5 featured</span>}>
+        <SectionHeading title="Work that makes the idea concrete." intro="A small, deliberate set of projects. The archive keeps the full record; this is the first pass." />
+        <FeaturedProjectStack projects={featured} />
+        <div className="section-cta-row">
+          <Link className="button button-secondary" to="/work">View all work <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <span className="annotation">the archive grows as evidence clears</span>
+        </div>
+      </EditorialFrame>
 
-      <StickyCtaFab />
+      <section className="split-section" id="operating-principle">
+        <EditorialFrame label="OPERATING PRINCIPLE" className="principle-frame">
+          <div className="principle-layout">
+            <div><p className="annotation">ship note / 01</p><h2>Build first. Verify what works. Teach from the evidence.</h2></div>
+            <div className="principle-copy"><p>I like difficult systems when they become easier to use. I make the thing, trace the sharp edges, document what broke, then share the shortest useful path for the next developer.</p><div className="principle-signals"><span><Blocks size={16} aria-hidden="true" /> Reduce developer friction</span><span><GitBranch size={16} aria-hidden="true" /> Show the system, not the slogan</span><span><ShieldCheck size={16} aria-hidden="true" /> Keep proof close to the claim</span></div></div>
+          </div>
+        </EditorialFrame>
 
-      <footer className="border-t border-border py-10 px-6">
-        <p className="text-muted-foreground text-xs text-center">
-          © {new Date().getFullYear()} Endy. Crafted with care.
-        </p>
-      </footer>
+        <EditorialFrame label="CONTRIBUTIONS" annotation="public work, as it clears" className="empty-frame">
+          <SectionHeading title="Contributions are a separate trail." intro="PRs, SDK work, tutorials, tooling, research, and DX fixes will live here, not inside project claims." />
+          {contributions.length === 0 ? <div className="empty-state"><p className="empty-state-title">The contribution log is being assembled.</p><Link className="text-link" to="/contributions">Open the contribution archive <ArrowUpRight size={15} aria-hidden="true" /></Link></div> : null}
+        </EditorialFrame>
+      </section>
+
+      {experience.length > 0 && <EditorialFrame label="SUPPORTING EXPERIENCE" annotation="verified relationships only"><div className="experience-list">{experience.filter((item) => item.published && item.verification !== "unverified").map((item) => <div key={`${item.organization}-${item.title}`} className="experience-row"><div><h3>{item.title}</h3><p>{item.organization} · {item.relationship}</p></div><span>{item.dates}</span></div>)}</div></EditorialFrame>}
+
+      <EditorialFrame label="CONTACT" annotation="open to technical collaboration" className="contact-invite"><div className="contact-invite-layout"><div><p className="annotation">if the problem is real, send it over</p><h2>Let’s compare notes.</h2></div><div><p>Tell me what you’re building, where the friction is, or what you’re trying to understand.</p><Link className="button button-primary" to="/contact">Start a conversation <ArrowUpRight size={16} aria-hidden="true" /></Link></div></div></EditorialFrame>
     </div>
   );
-};
-
-export default Index;
+}

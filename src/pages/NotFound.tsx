@@ -1,24 +1,7 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+import { EditorialFrame } from "@/components/site/EditorialFrame";
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </a>
-      </div>
-    </div>
-  );
-};
-
-export default NotFound;
+export default function NotFound() {
+  return <div className="page-stack page-stack-tight"><EditorialFrame label="404 / FIELD NOTE MISSING" annotation="the route did not resolve"><div className="not-found-inner"><p className="annotation">nothing here to verify</p><h1>This page went off the record.</h1><p>Try the work archive or head back to the beginning.</p><div className="hero-actions"><Link className="button button-primary" to="/">Back home <ArrowUpRight size={16} aria-hidden="true" /></Link><Link className="button button-secondary" to="/work">Browse work <ArrowUpRight size={16} aria-hidden="true" /></Link></div></div></EditorialFrame></div>;
+}
