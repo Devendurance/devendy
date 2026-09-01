@@ -19,6 +19,16 @@ export const getVerifiedLiveLink = (project: (typeof projects)[number]) =>
     (link) => link.kind === "live" && link.verification === "verified" && /^https:\/\//i.test(link.href),
   );
 
+export const getArchiveVisuals = (project: (typeof projects)[number]) => {
+  const visuals = project.archiveVisuals?.length ? project.archiveVisuals : project.featuredVisual ? [project.featuredVisual] : [];
+  return visuals.filter((visual) => visual.verification === "verified");
+};
+
+export const isVerifiedProjectField = (
+  project: (typeof projects)[number],
+  field: "oneLiner" | "summary" | "domains" | "stack" | "featuredVisual" | "archiveVisuals",
+) => project.verification.fields?.[field] === "verified";
+
 export const getPublishedProjectBySlug = (slug: string) => {
   const project = getProjectBySlug(slug);
   return project?.publication === "published" ? project : undefined;

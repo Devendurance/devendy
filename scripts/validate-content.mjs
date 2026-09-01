@@ -26,6 +26,10 @@ const featuredProjectAssets = [
 for (const asset of featuredProjectAssets) {
   if (!fs.existsSync(path.join(sourceRoot, "assets", "projects", asset))) violations.push(`missing featured project asset: ${asset}`);
 }
+for (const match of projectSource.matchAll(/from\s+\"@\/assets\/projects\/([^\"]+)\"/g)) {
+  const asset = match[1];
+  if (!fs.existsSync(path.join(sourceRoot, "assets", "projects", asset))) violations.push(`missing project visual asset: ${asset}`);
+}
 for (const url of [
   "https://www.usenostos.xyz/",
   "https://useomnis.vercel.app/",
@@ -40,6 +44,16 @@ if ((projectSource.match(/imageAlt:\s*\"\"/g) ?? []).length > 0) violations.push
 if (!/featuredVisual:\s*seed\s*\?[\s\S]*?verification:\s*"verified"/.test(projectSource)) violations.push("featured project visuals must carry verified status");
 if (!projectSource.includes('kind: "live", verification: "verified"')) violations.push("featured live links must carry verified status");
 if (projectSource.match(/kind:\s*\"live\",\s*verification:\s*\"(?!verified)/g)) violations.push("featured live links cannot be unverified");
+if (/archiveVisuals\s*:/.test(projectSource) && !/archiveVisuals\s*:[\s\S]*?verification:\s*\"verified\"/.test(projectSource)) violations.push("archive project visuals must carry verified status");
+if (/archiveVisuals\s*:[\s\S]*?alt:\s*\"\"/.test(projectSource)) violations.push("archive project visuals must have non-empty alt text");
+for (const match of projectSource.matchAll(/\{[^{}]*kind:\s*\"live\"[^{}]*\}/g)) {
+  const record = match[0];
+  if (record.includes("href: seed.liveUrl")) continue;
+  const href = record.match(/href:\s*\"([^\"]+)\"/)?.[1];
+  const verification = record.match(/verification:\s*\"([^\"]+)\"/)?.[1];
+  if (!href || !/^https:\/\//i.test(href)) violations.push(`live project links must use https: (${href ?? "missing href"})`);
+  if (verification !== "verified") violations.push(`live project links must be verified (${href ?? "missing href"})`);
+}
 const publicRoot = path.join(root, "public");
 if (fs.existsSync(publicRoot)) {
   for (const entry of fs.readdirSync(publicRoot, { withFileTypes: true })) {

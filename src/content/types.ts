@@ -46,6 +46,7 @@ export type Project = {
   stack: string[];
   evidence: EvidenceItem[];
   featuredVisual?: ProjectVisual;
+  archiveVisuals?: ProjectVisual[];
   links: ProjectLink[];
   metrics: { label: string; value: string; source?: string }[];
   awards: { label: string; source?: string }[];
@@ -63,7 +64,7 @@ export type Project = {
   verification: {
     overall: VerificationStatus;
     note?: string;
-    fields?: Partial<Record<"oneLiner" | "featuredVisual", VerificationStatus>>;
+    fields?: Partial<Record<"oneLiner" | "summary" | "domains" | "stack" | "featuredVisual" | "archiveVisuals", VerificationStatus>>;
   };
 };
 

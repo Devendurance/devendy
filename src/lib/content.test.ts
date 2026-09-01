@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getFeaturedProjects,
+  getArchiveVisuals,
   getPublicProjects,
   getProjectBySlug,
   getVerifiedLiveLink,
@@ -47,5 +48,13 @@ describe("portfolio content selectors", () => {
       expect(getVerifiedLiveLink(project)?.verification).toBe("verified");
       expect(getVerifiedLiveLink(project)?.href).toMatch(/^https:\/\//);
     }
+  });
+
+  it("falls back from archive visuals to each project's verified featured visual", () => {
+    for (const project of getFeaturedProjects()) {
+      expect(getArchiveVisuals(project)).toHaveLength(1);
+      expect(getArchiveVisuals(project)[0]).toEqual(project.featuredVisual);
+    }
+    expect(getArchiveVisuals(projects.find((project) => project.slug === "fullroar")!)).toHaveLength(0);
   });
 });

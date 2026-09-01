@@ -42,9 +42,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
         <div className="header-inner">
-          <Link to="/" className="brand" aria-label="Endy home">
+          <Link to="/" className="brand" aria-label="Endurance Udoh home">
             <span className="brand-dot" aria-hidden="true" />
-            <span>ENDY / FIELD NOTES</span>
+            <span>ENDURANCE UDOH</span>
           </Link>
           <button className="menu-toggle" type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
             {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}

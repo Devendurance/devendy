@@ -36,7 +36,7 @@ export default function Index() {
       </section>
 
       <EditorialFrame label="SELECTED WORK" annotation="five projects / one editorial cut" aside={<span className="frame-count">{featured.length} / 5 featured</span>}>
-        <SectionHeading title="Work that makes the idea concrete." intro="A small, deliberate set of projects. The archive keeps the full record; this is the first pass." />
+        <SectionHeading title="Work that makes the idea concrete." intro="A small, deliberate set of projects I have worked on. The archive keeps the full record of everything I have built." />
         <FeaturedProjectStack projects={featured} />
         <div className="section-cta-row">
           <Link className="button button-secondary" to="/work">View all work <ArrowUpRight size={16} aria-hidden="true" /></Link>
@@ -53,7 +53,7 @@ export default function Index() {
         </EditorialFrame>
 
         <EditorialFrame label="CONTRIBUTIONS" annotation="public work, as it clears" className="empty-frame">
-          <SectionHeading title="Contributions are a separate trail." intro="PRs, SDK work, tutorials, tooling, research, and DX fixes will live here, not inside project claims." />
+          <SectionHeading title="Contributions are a separate trail." intro="PRs, SDK work, tutorials, tooling, research, and DX fixes I have worked on live here." />
           {contributions.length === 0 ? <div className="empty-state"><p className="empty-state-title">The contribution log is being assembled.</p><Link className="text-link" to="/contributions">Open the contribution archive <ArrowUpRight size={15} aria-hidden="true" /></Link></div> : null}
         </EditorialFrame>
       </section>
