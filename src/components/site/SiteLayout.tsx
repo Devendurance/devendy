@@ -1,17 +1,16 @@
-import { useEffect, useRef, useState } from "react";
-import { CalendarDays, ExternalLink, Menu, MessageCircle, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { CalendarDays, ExternalLink, MessageCircle } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import gsap from "gsap";
 import Lenis from "lenis";
 import { navigation, siteMeta } from "@/content/site";
+import MobileNavigation from "@/components/site/MobileNavigation";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    setMenuOpen(false);
     if (!location.hash) window.scrollTo({ top: 0, behavior: "auto" });
     const timer = window.setTimeout(() => mainRef.current?.focus(), 0);
     return () => window.clearTimeout(timer);
@@ -20,21 +19,35 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reduce.matches) return;
-    const lenis = new Lenis({ autoRaf: false, smoothWheel: true });
+    const lenis = new Lenis({
+      autoRaf: false,
+      smoothWheel: true,
+      prevent: (node) => Boolean(node.closest(".project-preview-dialog, .mobile-nav-dialog")),
+    });
+    const locks = new Set<string>();
+    const onScrollLockChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ key?: string; locked?: boolean }>).detail;
+      if (!detail?.key) return;
+      if (detail.locked) locks.add(detail.key);
+      else locks.delete(detail.key);
+      if (locks.size > 0) {
+        lenis.stop();
+        if (typeof (detail as { scrollY?: number }).scrollY === "number") {
+          const scrollY = (detail as { scrollY: number }).scrollY;
+          lenis.scrollTo(scrollY, { immediate: true, force: true });
+          window.scrollTo({ top: scrollY, behavior: "auto" });
+        }
+      }
+      else lenis.start();
+    };
+    window.addEventListener("endy:scroll-lock", onScrollLockChange);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     return () => {
+      window.removeEventListener("endy:scroll-lock", onScrollLockChange);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   return (
@@ -46,12 +59,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             <span className="brand-dot" aria-hidden="true" />
             <span>ENDURANCE UDOH</span>
           </Link>
-          <button className="menu-toggle" type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
-            {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-          </button>
-          <nav className={`site-nav ${menuOpen ? "is-open" : ""}`} aria-label="Primary navigation">
+          <MobileNavigation />
+          <nav className="site-nav" aria-label="Primary navigation">
             {navigation.map((item) => (
-              <NavLink key={item.href} to={item.href} className={({ isActive }) => isActive ? "nav-link active" : "nav-link"} onClick={() => setMenuOpen(false)}>
+              <NavLink key={item.href} to={item.href} className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
                 {item.label}
               </NavLink>
             ))}

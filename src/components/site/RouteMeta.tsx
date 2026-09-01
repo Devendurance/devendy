@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { siteMeta } from "@/content/site";
 import { getRouteMeta } from "@/lib/metadata";
 
 export default function RouteMeta() {
@@ -8,6 +9,9 @@ export default function RouteMeta() {
     const meta = getRouteMeta(location.pathname);
     document.title = meta.title;
     const ensure = (selector: string, create: () => HTMLElement) => document.head.querySelector(selector) ?? document.head.appendChild(create());
+    const favicon = ensure('link[rel="icon"]', () => { const node = document.createElement("link"); node.setAttribute("rel", "icon"); return node; });
+    favicon.setAttribute("type", "image/webp");
+    favicon.setAttribute("href", siteMeta.favicon);
     const descriptionTag = ensure('meta[name="description"]', () => { const node = document.createElement("meta"); node.setAttribute("name", "description"); return node; });
     descriptionTag.setAttribute("content", meta.description);
     const canonical = ensure('link[rel="canonical"]', () => { const node = document.createElement("link"); node.setAttribute("rel", "canonical"); return node; });

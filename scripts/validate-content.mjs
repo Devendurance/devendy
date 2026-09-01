@@ -23,8 +23,24 @@ const featuredProjectAssets = [
   "providus-home.png",
   "metron-home.png",
 ];
+const archiveProjectAssets = ["fullroar-home.png", "vindex-home.png", "sigillum-home.png"];
+const fullPageProjectAssets = [
+  "previews/nostos-full-page.webp",
+  "previews/omnis-router-full-page.webp",
+  "previews/signal-city-full-page.webp",
+  "previews/providus-full-page.webp",
+  "previews/metron-full-page.webp",
+  "previews/vindex-full-page.webp",
+  "previews/sigillum-full-page.webp",
+];
 for (const asset of featuredProjectAssets) {
   if (!fs.existsSync(path.join(sourceRoot, "assets", "projects", asset))) violations.push(`missing featured project asset: ${asset}`);
+}
+for (const asset of archiveProjectAssets) {
+  if (!fs.existsSync(path.join(sourceRoot, "assets", "projects", asset))) violations.push(`missing archive project asset: ${asset}`);
+}
+for (const asset of fullPageProjectAssets) {
+  if (!fs.existsSync(path.join(sourceRoot, "assets", "projects", asset))) violations.push(`missing full-page project asset: ${asset}`);
 }
 for (const match of projectSource.matchAll(/from\s+\"@\/assets\/projects\/([^\"]+)\"/g)) {
   const asset = match[1];
@@ -39,13 +55,25 @@ for (const url of [
 ]) {
   if (!projectSource.includes(url)) violations.push(`missing verified featured project URL: ${url}`);
 }
+for (const url of [
+  "https://usevindex.vercel.app/",
+  "https://usesigillum.vercel.app/",
+]) {
+  if (!projectSource.includes(url)) violations.push(`missing verified archive project URL: ${url}`);
+}
 if ((projectSource.match(/imageAlt:\s*\"/g) ?? []).length !== 5) violations.push("featured project screenshots must have five alt text records");
 if ((projectSource.match(/imageAlt:\s*\"\"/g) ?? []).length > 0) violations.push("featured project screenshots must have non-empty alt text");
-if (!/featuredVisual:\s*seed\s*\?[\s\S]*?verification:\s*"verified"/.test(projectSource)) violations.push("featured project visuals must carry verified status");
+if ((projectSource.match(/archiveAlt:\s*\"/g) ?? []).length !== 3) violations.push("archive project screenshots must have three alt text records");
+if ((projectSource.match(/archiveAlt:\s*\"\"/g) ?? []).length > 0) violations.push("archive project screenshots must have non-empty alt text");
+if (!/verification:\s*"verified"/.test(projectSource)) violations.push("project visuals must carry verified status");
 if (!projectSource.includes('kind: "live", verification: "verified"')) violations.push("featured live links must carry verified status");
 if (projectSource.match(/kind:\s*\"live\",\s*verification:\s*\"(?!verified)/g)) violations.push("featured live links cannot be unverified");
 if (/archiveVisuals\s*:/.test(projectSource) && !/archiveVisuals\s*:[\s\S]*?verification:\s*\"verified\"/.test(projectSource)) violations.push("archive project visuals must carry verified status");
 if (/archiveVisuals\s*:[\s\S]*?alt:\s*\"\"/.test(projectSource)) violations.push("archive project visuals must have non-empty alt text");
+if ((projectSource.match(/fullPage:\s*\{\s*image:/g) ?? []).length !== 7) violations.push("seven linked projects must have one full-page preview asset");
+if (/fullPage:\s*\{[\s\S]*?alt:\s*\"\"/.test(projectSource)) violations.push("full-page project visuals must have non-empty alt text");
+if (/fullPage:\s*\{[\s\S]*?(?:width|height):\s*(?:0|-\d)/.test(projectSource)) violations.push("full-page project visuals must have positive dimensions");
+if (!/fullPage:[\s\S]*?verification:\s*\"verified\"/.test(projectSource)) violations.push("full-page project visuals must carry verified status");
 for (const match of projectSource.matchAll(/\{[^{}]*kind:\s*\"live\"[^{}]*\}/g)) {
   const record = match[0];
   if (record.includes("href: seed.liveUrl")) continue;

@@ -8,13 +8,17 @@ export type EvidenceItem = {
   verification: VerificationStatus;
 };
 
-export type ProjectVisual = {
+export type ProjectImageAsset = {
   src: string;
   alt: string;
   width: number;
   height: number;
-  focalPosition?: string;
   verification: VerificationStatus;
+};
+
+export type ProjectVisual = ProjectImageAsset & {
+  focalPosition?: string;
+  fullPage?: ProjectImageAsset;
 };
 
 export type ProjectLink = {

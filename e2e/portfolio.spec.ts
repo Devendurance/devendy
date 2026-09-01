@@ -77,15 +77,17 @@ test("archive presents verified screenshots and truthful pending states", async 
   await expect(page.getByRole("heading", { name: "Products, websites & hackathon builds" })).toBeVisible();
   for (const title of ["Nostos", "OmnisRouter", "SignalCity", "Providus", "Metron", "FullRoar", "Vindex", "Arete", "Sigillum"]) await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
   await expect(page.locator(".project-showcase-card")).toHaveCount(9);
-  await expect(page.locator(".project-gallery-frame img")).toHaveCount(5);
-  await expect(page.locator(".project-gallery-fallback")).toHaveCount(4);
-  await expect(page.getByRole("link", { name: /View live project/i })).toHaveCount(5);
+  await expect(page.locator(".project-gallery-frame img")).toHaveCount(8);
+  await expect(page.locator(".project-gallery-fallback")).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /View live project/i })).toHaveCount(7);
   for (const [slug, href] of [
     ["nostos", "https://www.usenostos.xyz/"],
     ["omnisrouter", "https://useomnis.vercel.app/"],
     ["signalcity", "https://cmcsignalcity.vercel.app/"],
     ["providus", "https://useprovidus.vercel.app/"],
     ["metron", "https://usemetron.vercel.app/"],
+    ["vindex", "https://usevindex.vercel.app/"],
+    ["sigillum", "https://usesigillum.vercel.app/"],
   ] as const) {
     const card = page.locator(`[data-project-slug="${slug}"]`);
     const link = card.getByRole("link", { name: /View live project/i });
@@ -94,11 +96,14 @@ test("archive presents verified screenshots and truthful pending states", async 
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   }
-  for (const slug of ["fullroar", "vindex", "arete", "sigillum"]) {
+  for (const slug of ["arete"]) {
     const card = page.locator(`[data-project-slug="${slug}"]`);
     await expect(card.getByText("Visual being prepared")).toBeVisible();
     await expect(card.getByRole("link", { name: /View live project/i })).toHaveCount(0);
   }
+  const fullroar = page.locator('[data-project-slug="fullroar"]');
+  await expect(fullroar.getByRole("img")).toBeVisible();
+  await expect(fullroar.getByRole("link", { name: /View live project/i })).toHaveCount(0);
   const desktopColumns = await page.locator(".archive-grid").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
   expect(desktopColumns).toBe(2);
 });
@@ -114,6 +119,92 @@ test("archive collapses cleanly on mobile and at 200 percent zoom", async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390 * 2);
 });
 
+test("verified archive screenshots open a scrollable, focus-restoring preview", async ({ page }) => {
+  await page.goto("/work");
+  const cardsWithVisuals = ["nostos", "omnisrouter", "signalcity", "providus", "metron", "fullroar", "vindex", "sigillum"];
+  await expect(page.locator(".project-gallery-trigger")).toHaveCount(8);
+  for (const slug of cardsWithVisuals) {
+    const card = page.locator(`[data-project-slug="${slug}"]`);
+    const trigger = card.getByRole("button", { name: `Open ${slug === "omnisrouter" ? "OmnisRouter" : slug.charAt(0).toUpperCase() + slug.slice(1)} screenshot preview` });
+    await expect(card.getByRole("img")).not.toHaveAttribute("src", /full-page/);
+    await trigger.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: new RegExp(slug === "omnisrouter" ? "OmnisRouter" : slug, "i") })).toBeVisible();
+    await expect(dialog.getByRole("region", { name: new RegExp(`${slug === "omnisrouter" ? "OmnisRouter" : slug} full page screenshot`, "i") })).toBeVisible();
+    const close = dialog.getByRole("button", { name: new RegExp(`Close ${slug === "omnisrouter" ? "OmnisRouter" : slug}`, "i") });
+    const closeBox = await close.boundingBox();
+    expect(closeBox?.width).toBeGreaterThanOrEqual(44);
+    expect(closeBox?.height).toBeGreaterThanOrEqual(44);
+    if (slug === "fullroar") {
+      await expect(dialog.getByRole("link", { name: /view live project/i })).toHaveCount(0);
+      await expect(dialog.getByRole("img")).toHaveAttribute("src", /fullroar-home/);
+    } else {
+      await expect(dialog.getByRole("img")).toHaveAttribute("src", /full-page/);
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+  await expect(page.locator('[data-project-slug="arete"] .project-gallery-trigger')).toHaveCount(0);
+});
+
+test("preview scrolling stays inside the dialog and remains usable on mobile", async ({ page }) => {
+  for (const width of [390, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/work");
+    await page.evaluate(() => window.scrollTo(0, 420));
+    const trigger = page.locator('[data-project-slug="nostos"]').getByRole("button", { name: "Open Nostos screenshot preview" });
+    await trigger.click();
+    const dialog = page.getByRole("dialog");
+    const before = await page.evaluate(() => window.scrollY);
+    const scroller = dialog.getByRole("region", { name: "Nostos full page screenshot" });
+    await scroller.evaluate((element) => { element.scrollTop = 400; });
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    expect(await scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect(dialog.getByRole("button", { name: /Close Nostos screenshot preview/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  }
+});
+
+test("preview wheel input stays inside the capture and page scrolling resumes after close", async ({ page }) => {
+  await page.goto("/work");
+  await page.evaluate(() => window.scrollTo(0, 420));
+  const trigger = page.locator('[data-project-slug="nostos"]').getByRole("button", { name: "Open Nostos screenshot preview" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog");
+  const scroller = dialog.getByRole("region", { name: "Nostos full page screenshot" });
+  const before = await page.evaluate(() => window.scrollY);
+  const box = await scroller.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+
+  await dialog.getByRole("button", { name: /Close Nostos screenshot preview/ }).click();
+  await expect(dialog).toBeHidden();
+  await page.mouse.move(700, 650);
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+});
+
+test("short previews contain wheel input at the dialog boundary", async ({ page }) => {
+  await page.goto("/work");
+  await page.locator('[data-project-slug="signalcity"]').getByRole("button", { name: "Open SignalCity screenshot preview" }).click();
+  const dialog = page.getByRole("dialog");
+  const scroller = dialog.getByRole("region", { name: "SignalCity full page screenshot" });
+  const before = await page.evaluate(() => window.scrollY);
+  const box = await scroller.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+  await page.mouse.wheel(0, 700);
+  await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThanOrEqual(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+});
+
 test("mobile navigation is keyboard reachable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
@@ -122,4 +213,95 @@ test("mobile navigation is keyboard reachable", async ({ page }) => {
   await expect(toggle).toBeFocused();
   await toggle.press("Enter");
   await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
+});
+
+test("mobile navigation is a full-screen sheet with contained scrolling", async ({ page }) => {
+  for (const width of [900, 768, 390, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await page.waitForTimeout(250);
+    const before = await page.evaluate(() => ({
+      y: window.scrollY,
+      mainTop: document.querySelector("main")?.getBoundingClientRect().top,
+    }));
+    const trigger = page.getByRole("button", { name: "Open navigation" });
+    const triggerBox = await trigger.boundingBox();
+    expect(triggerBox).not.toBeNull();
+    await page.mouse.click((triggerBox?.x ?? 0) + (triggerBox?.width ?? 0) / 2, (triggerBox?.y ?? 0) + (triggerBox?.height ?? 0) / 2);
+    const sheet = page.locator(".mobile-nav-dialog");
+    await expect(sheet).toBeVisible();
+    await expect(page.getByRole("button", { name: "Close navigation" })).toBeFocused();
+    await expect(sheet.getByRole("link", { name: "Start a conversation" })).toBeVisible();
+    const metrics = await page.evaluate(() => ({
+      sheet: document.querySelector(".mobile-nav-dialog")?.getBoundingClientRect().toJSON(),
+      scrollWidth: document.documentElement.scrollWidth,
+      y: window.scrollY,
+      mainTop: document.querySelector("main")?.getBoundingClientRect().top,
+    }));
+    expect(metrics.sheet?.width).toBeGreaterThanOrEqual(width - 1);
+    expect(metrics.sheet?.height).toBeGreaterThanOrEqual(843);
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(width);
+    expect(metrics.y).toBe(before.y);
+    expect(metrics.mainTop).toBe(before.mainTop);
+
+    await page.mouse.move(width / 2, 420);
+    await page.mouse.wheel(0, 500);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before.y);
+
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole("button", { name: "Open navigation" })).toBeFocused();
+  }
+});
+
+test("desktop navigation remains above the project stack and mobile resize cleans up", async ({ page }) => {
+  for (const width of [1440, 1024]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("link", { name: "Start a conversation" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open navigation" })).toBeHidden();
+    const layers = await page.evaluate(() => ({
+      header: Number.parseInt(getComputedStyle(document.querySelector(".site-header")!).zIndex, 10),
+      tabs: Number.parseInt(getComputedStyle(document.querySelector(".project-stack-tabs")!).zIndex, 10),
+      preview: Number.parseInt(getComputedStyle(document.documentElement).getPropertyValue("--layer-preview-dialog"), 10),
+    }));
+    expect(layers.header).toBeGreaterThan(layers.tabs);
+    expect(layers.preview).toBeGreaterThan(layers.header);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Open navigation" });
+  const triggerBox = await trigger.boundingBox();
+  expect(triggerBox).not.toBeNull();
+  await page.mouse.click((triggerBox?.x ?? 0) + (triggerBox?.width ?? 0) / 2, (triggerBox?.y ?? 0) + (triggerBox?.height ?? 0) / 2);
+  await page.setViewportSize({ width: 1024, height: 844 });
+  await expect(page.locator(".mobile-nav-dialog")).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Home", exact: true })).toBeFocused();
+});
+
+test("mobile navigation preserves content and behavior with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const sheet = page.locator(".mobile-nav-dialog");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("link", { name: /01 Home/ })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Start a conversation" })).toBeVisible();
+  await expect.poll(() => sheet.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Open navigation" })).toBeFocused();
+});
+
+test("mobile route selection closes the sheet and focuses the new main content", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: /02 Work/ }).click();
+  await expect(page).toHaveURL(/\/work$/);
+  await expect(page.locator(".mobile-nav-dialog")).toBeHidden();
+  await expect(page.locator("#main-content")).toBeFocused();
 });

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, FileQuestion } from 
 import { Link } from "react-router-dom";
 import type { Project } from "@/content/types";
 import { getArchiveVisuals, getVerifiedLiveLink, isVerifiedProjectField } from "@/lib/content";
+import { ProjectPreviewDialog } from "@/components/site/ProjectPreviewDialog";
 
 type ProjectCardProps = {
   project: Project;
@@ -37,7 +38,7 @@ export function ProjectCard({ project, index, featured = false }: ProjectCardPro
     setActiveVisualIndex((nextIndex + visuals.length) % visuals.length);
   };
 
-  const handleGalleryKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+  const handleGalleryKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (visuals.length < 2) return;
     if (event.key === "ArrowRight") {
       event.preventDefault();
@@ -65,27 +66,25 @@ export function ProjectCard({ project, index, featured = false }: ProjectCardPro
       </div>
 
       {visuals.length > 0 ? (
-        <figure
-          className="project-gallery"
-          id={galleryId}
-          tabIndex={visuals.length > 1 ? 0 : -1}
-          aria-label={`${project.title} screenshot gallery`}
-          onKeyDown={handleGalleryKeyDown}
-        >
+        <figure className="project-gallery" id={galleryId} aria-label={`${project.title} screenshot gallery`} onKeyDown={handleGalleryKeyDown}>
           <div className="project-preview-bar" aria-hidden="true">
             <span className="project-preview-bar-label">SCREENSHOT / {project.title}</span>
             <span>{String(activeVisualIndex + 1).padStart(2, "0")} / {String(visuals.length).padStart(2, "0")}</span>
           </div>
           <div className="project-gallery-frame">
-            <img
-              src={visuals[activeVisualIndex].src}
-              alt={visuals[activeVisualIndex].alt}
-              width={visuals[activeVisualIndex].width}
-              height={visuals[activeVisualIndex].height}
-              style={{ objectPosition: visuals[activeVisualIndex].focalPosition ?? "top center" }}
-              loading="lazy"
-              decoding="async"
-            />
+            <ProjectPreviewDialog project={project} index={index} visuals={visuals} activeVisualIndex={activeVisualIndex} onSelectVisual={setActiveVisualIndex}>
+              <button type="button" className="project-gallery-trigger" aria-label={`Open ${project.title} screenshot preview`}>
+                <img
+                  src={visuals[activeVisualIndex].src}
+                  alt={visuals[activeVisualIndex].alt}
+                  width={visuals[activeVisualIndex].width}
+                  height={visuals[activeVisualIndex].height}
+                  style={{ objectPosition: visuals[activeVisualIndex].focalPosition ?? "top center" }}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+            </ProjectPreviewDialog>
             {visuals.length > 1 ? (
               <div className="project-gallery-controls" aria-label={`${project.title} screenshot controls`}>
                 <button type="button" className="project-gallery-control" aria-label={`Previous ${project.title} screenshot`} aria-controls={galleryId} onClick={() => selectVisual(activeVisualIndex - 1)}>

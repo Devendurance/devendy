@@ -1,6 +1,7 @@
 import { contributions } from "@/content/contributions";
 import { experience } from "@/content/experience";
 import { projects } from "@/content/projects";
+import type { ProjectImageAsset, ProjectVisual } from "@/content/types";
 
 export { contributions, experience, projects };
 
@@ -23,6 +24,9 @@ export const getArchiveVisuals = (project: (typeof projects)[number]) => {
   const visuals = project.archiveVisuals?.length ? project.archiveVisuals : project.featuredVisual ? [project.featuredVisual] : [];
   return visuals.filter((visual) => visual.verification === "verified");
 };
+
+export const getProjectPreviewVisual = (visual: ProjectVisual): ProjectImageAsset =>
+  visual.fullPage?.verification === "verified" ? visual.fullPage : visual;
 
 export const isVerifiedProjectField = (
   project: (typeof projects)[number],
