@@ -45,4 +45,18 @@ describe("FeaturedProjectStack", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
     expect(link).toHaveClass("button-primary");
   });
+
+  it("shows proof ribbons only for the active winning projects", () => {
+    render(<FeaturedProjectStack projects={getFeaturedProjects()} />);
+
+    expect(screen.queryByRole("link", { name: /Hackathon Winner, view proof/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Project 02, OmnisRouter" }));
+    expect(screen.getByRole("link", { name: "Hackathon Winner, view proof for OmnisRouter" })).toHaveAttribute("href", "https://x.com/devendyyy/status/2067828697135009982?s=20");
+    expect(document.querySelectorAll(".project-stack-sheet-back a")).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Project 03, SignalCity" }));
+    expect(screen.getByRole("link", { name: "Hackathon Winner, view proof for SignalCity" })).toHaveAttribute("href", "https://x.com/devendyyy/status/2079227318409601227?s=20");
+    fireEvent.click(screen.getByRole("tab", { name: "Project 04, Providus" }));
+    expect(screen.queryByRole("link", { name: /Hackathon Winner, view proof/i })).not.toBeInTheDocument();
+  });
 });

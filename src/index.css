@@ -141,7 +141,7 @@ main:focus { outline: none; }
 .project-stack-note { max-width: 390px; margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .project-stack-link { margin-top: 22px; }
 .project-stack-visual { min-width: 0; margin: 0; }
-.project-stack-visual-frame { overflow: hidden; aspect-ratio: 16 / 9; border: 1.5px solid var(--ink); box-shadow: 5px 6px 0 rgba(26,26,26,.12); background: var(--cream); }
+.project-stack-visual-frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border: 1.5px solid var(--ink); box-shadow: 5px 6px 0 rgba(26,26,26,.12); background: var(--cream); }
 .project-stack-visual-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .project-stack-visual figcaption { margin-top: 9px; text-align: right; }
 .project-stack-visual-fallback { min-height: 260px; display: grid; place-items: center; border: 1.5px dashed var(--ink); background: rgba(248,231,163,.35); }
@@ -171,6 +171,17 @@ main:focus { outline: none; }
 .project-gallery-trigger { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 .project-gallery-trigger:focus-visible { outline: 3px solid var(--blue); outline-offset: -4px; }
 .project-gallery-trigger img { pointer-events: none; }
+.project-award-ribbon { position: absolute; top: 18px; left: -20px; z-index: 3; width: 214px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 9px 18px; border: 1.5px solid var(--ink); background: var(--yellow); color: var(--ink); box-shadow: 3px 3px 0 rgba(26,26,26,.18); font-family: 'Press Start 2P', monospace; font-size: 8px; line-height: 1.35; letter-spacing: .04em; text-align: center; text-decoration: none; text-transform: uppercase; transform: rotate(-45deg); transform-origin: center; }
+.project-award-ribbon-label, .project-award-ribbon-proof { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; transition: opacity 140ms ease; }
+.project-award-ribbon-proof { position: absolute; inset: 0; opacity: 0; }
+.project-award-ribbon:focus-visible { outline: 3px solid var(--blue); outline-offset: -4px; }
+.project-award-ribbon-icon { flex: 0 0 auto; margin-left: 5px; }
+@media (hover: hover) {
+  .project-award-ribbon:hover .project-award-ribbon-label { opacity: 0; }
+  .project-award-ribbon:hover .project-award-ribbon-proof { opacity: 1; }
+}
+.project-award-ribbon:focus-visible .project-award-ribbon-label { opacity: 0; }
+.project-award-ribbon:focus-visible .project-award-ribbon-proof { opacity: 1; }
 .project-gallery figcaption { margin-top: 8px; text-align: right; }
 .project-gallery-fallback { aspect-ratio: 16 / 10; display: grid; place-items: center; border: 1.5px dashed var(--ink); background: rgba(248,231,163,.3); }
 .project-gallery-controls { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
@@ -365,4 +376,5 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
   .project-preview-dialog[data-state="open"], .project-preview-overlay[data-state="open"] { animation: none !important; }
+  .project-award-ribbon-label, .project-award-ribbon-proof { transition: none !important; }
 }

@@ -61,6 +61,20 @@ for (const url of [
 ]) {
   if (!projectSource.includes(url)) violations.push(`missing verified archive project URL: ${url}`);
 }
+const awardProofUrls = [
+  "https://x.com/devendyyy/status/2067828697135009982?s=20",
+  "https://x.com/devendyyy/status/2079227318409601227?s=20",
+];
+for (const url of awardProofUrls) {
+  if (!projectSource.includes(url)) violations.push(`missing verified hackathon proof URL: ${url}`);
+}
+const awardRecords = [...projectSource.matchAll(/\{\s*kind:\s*"hackathon-winner",\s*label:\s*"([^"]*)",\s*proofUrl:\s*"([^"]*)",\s*verification:\s*"([^"]+)"\s*\}/g)];
+if (awardRecords.length !== awardProofUrls.length) violations.push(`expected ${awardProofUrls.length} hackathon winner award records`);
+for (const [, label, proofUrl, verification] of awardRecords) {
+  if (!label.trim()) violations.push("hackathon winner awards must have a label");
+  if (!/^https:\/\//i.test(proofUrl)) violations.push(`hackathon winner proof links must use https: (${proofUrl || "missing proof URL"})`);
+  if (verification !== "verified") violations.push(`hackathon winner proof links must be verified (${proofUrl || "missing proof URL"})`);
+}
 if ((projectSource.match(/imageAlt:\s*\"/g) ?? []).length !== 5) violations.push("featured project screenshots must have five alt text records");
 if ((projectSource.match(/imageAlt:\s*\"\"/g) ?? []).length > 0) violations.push("featured project screenshots must have non-empty alt text");
 if ((projectSource.match(/archiveAlt:\s*\"/g) ?? []).length !== 3) violations.push("archive project screenshots must have three alt text records");

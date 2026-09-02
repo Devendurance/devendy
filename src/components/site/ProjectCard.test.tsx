@@ -49,6 +49,23 @@ describe("ProjectCard", () => {
     expect(screen.getByRole("button", { name: "Open Nostos screenshot preview" })).toBeInTheDocument();
   });
 
+  it("renders a verified hackathon winner proof ribbon outside the preview trigger", () => {
+    renderCard(project({
+      slug: "omnisrouter",
+      title: "OmnisRouter",
+      featuredVisual: visual("/omnis-router.png", "OmnisRouter homepage screenshot."),
+      awards: [{ kind: "hackathon-winner", label: "Hackathon Winner", proofUrl: "https://x.com/devendyyy/status/2067828697135009982?s=20", verification: "verified" }],
+    }));
+
+    const ribbon = screen.getByRole("link", { name: "Hackathon Winner, view proof for OmnisRouter" });
+    expect(ribbon).toHaveAttribute("href", "https://x.com/devendyyy/status/2067828697135009982?s=20");
+    expect(ribbon).toHaveAttribute("target", "_blank");
+    expect(ribbon).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByText("Hackathon Winner", { selector: ".project-award-ribbon-label" })).toBeInTheDocument();
+    expect(screen.getByText("View proof", { selector: ".project-award-ribbon-proof" })).toBeInTheDocument();
+    expect(ribbon.closest(".project-gallery-frame")?.querySelector(".project-gallery-trigger")?.contains(ribbon)).toBe(false);
+  });
+
   it("supports click and keyboard navigation for multiple screenshots", () => {
     renderCard(project({
       archiveVisuals: [visual("/one.png", "First project view."), visual("/two.png", "Second project view.")],

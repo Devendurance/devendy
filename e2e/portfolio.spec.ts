@@ -38,6 +38,19 @@ test("featured work is a selectable stack with verified live links", async ({ pa
     await expect(projectLink).toHaveAttribute("href", href);
     await expect(projectLink).toHaveAttribute("target", "_blank");
     await expect(projectLink).toHaveAttribute("rel", "noopener noreferrer");
+
+    const proofUrl = slug === "omnisrouter"
+      ? "https://x.com/devendyyy/status/2067828697135009982?s=20"
+      : slug === "signalcity"
+        ? "https://x.com/devendyyy/status/2079227318409601227?s=20"
+        : undefined;
+    const ribbon = page.getByRole("tabpanel").getByRole("link", { name: new RegExp(`Hackathon Winner, view proof for ${title}`) });
+    await expect(ribbon).toHaveCount(proofUrl ? 1 : 0);
+    if (proofUrl) {
+      await expect(ribbon).toHaveAttribute("href", proofUrl);
+      await expect(ribbon).toHaveAttribute("target", "_blank");
+      await expect(ribbon).toHaveAttribute("rel", "noopener noreferrer");
+    }
   }
   await expect(page.locator(".project-stack-sheet-back-1")).toContainText("Providus");
 });
@@ -80,6 +93,24 @@ test("archive presents verified screenshots and truthful pending states", async 
   await expect(page.locator(".project-gallery-frame img")).toHaveCount(8);
   await expect(page.locator(".project-gallery-fallback")).toHaveCount(1);
   await expect(page.getByRole("link", { name: /View live project/i })).toHaveCount(7);
+  await expect(page.getByRole("link", { name: /Hackathon Winner, view proof for/i })).toHaveCount(2);
+  for (const [slug, href] of [
+    ["omnisrouter", "https://x.com/devendyyy/status/2067828697135009982?s=20"],
+    ["signalcity", "https://x.com/devendyyy/status/2079227318409601227?s=20"],
+  ] as const) {
+    const card = page.locator(`[data-project-slug="${slug}"]`);
+    const ribbon = card.getByRole("link", { name: /Hackathon Winner, view proof for/i });
+    await expect(ribbon).toHaveAttribute("href", href);
+    await expect(ribbon).toHaveAttribute("target", "_blank");
+    await expect(ribbon).toHaveAttribute("rel", "noopener noreferrer");
+    await ribbon.hover();
+    await expect(ribbon.locator(".project-award-ribbon-proof")).toHaveCSS("opacity", "1");
+    await ribbon.focus();
+    await expect(ribbon.locator(".project-award-ribbon-proof")).toHaveCSS("opacity", "1");
+  }
+  for (const slug of ["nostos", "providus", "metron", "fullroar", "vindex", "arete", "sigillum"]) {
+    await expect(page.locator(`[data-project-slug="${slug}"]`).getByRole("link", { name: /Hackathon Winner, view proof for/i })).toHaveCount(0);
+  }
   for (const [slug, href] of [
     ["nostos", "https://www.usenostos.xyz/"],
     ["omnisrouter", "https://useomnis.vercel.app/"],
@@ -117,6 +148,20 @@ test("archive collapses cleanly on mobile and at 200 percent zoom", async ({ pag
   await page.evaluate(() => { document.documentElement.style.zoom = "2"; });
   await expect(page.locator(".project-showcase-card").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390 * 2);
+});
+
+test("winner ribbons keep a usable target across archive breakpoints", async ({ page }) => {
+  for (const width of [1440, 1024, 768, 390, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/work");
+    for (const slug of ["omnisrouter", "signalcity"]) {
+      const ribbon = page.locator(`[data-project-slug="${slug}"]`).getByRole("link", { name: /Hackathon Winner, view proof for/i });
+      const box = await ribbon.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
 });
 
 test("verified archive screenshots open a scrollable, focus-restoring preview", async ({ page }) => {

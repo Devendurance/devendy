@@ -20,6 +20,11 @@ export const getVerifiedLiveLink = (project: (typeof projects)[number]) =>
     (link) => link.kind === "live" && link.verification === "verified" && /^https:\/\//i.test(link.href),
   );
 
+export const getVerifiedHackathonWinner = (project: (typeof projects)[number]) =>
+  project.awards.find(
+    (award) => award.kind === "hackathon-winner" && award.verification === "verified" && /^https:\/\//i.test(award.proofUrl),
+  );
+
 export const getArchiveVisuals = (project: (typeof projects)[number]) => {
   const visuals = project.archiveVisuals?.length ? project.archiveVisuals : project.featuredVisual ? [project.featuredVisual] : [];
   return visuals.filter((visual) => visual.verification === "verified");

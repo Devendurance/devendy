@@ -27,6 +27,7 @@ type ProjectSeed = {
   height: number;
   liveUrl?: string;
   fullPage?: { image: string; alt: string; width: number; height: number };
+  awards?: Project["awards"];
 };
 
 const listed = (title: string, featured = false, featuredOrder?: number, seed?: ProjectSeed): Project => {
@@ -63,7 +64,7 @@ const listed = (title: string, featured = false, featuredOrder?: number, seed?: 
     archiveVisuals: !featured && visual ? [visual] : undefined,
     links: seed?.liveUrl ? [{ label: "View project", href: seed.liveUrl, kind: "live", verification: "verified" }] : [],
     metrics: [],
-    awards: [],
+    awards: seed?.awards ?? [],
     verification: {
       overall: "unverified",
       fields: seed ? {
@@ -97,6 +98,7 @@ export const projects: Project[] = [
     width: 1901,
     height: 981,
     liveUrl: "https://useomnis.vercel.app/",
+    awards: [{ kind: "hackathon-winner", label: "Hackathon Winner", proofUrl: "https://x.com/devendyyy/status/2067828697135009982?s=20", verification: "verified" }],
     fullPage: { image: omnisRouterFullPage, alt: "Full-page capture of the OmnisRouter website showing cross-chain payment flow and transfer status sections.", width: 1440, height: 4474 },
   }),
   listed("SignalCity", true, 3, {
@@ -109,6 +111,7 @@ export const projects: Project[] = [
     width: 1919,
     height: 967,
     liveUrl: "https://cmcsignalcity.vercel.app/",
+    awards: [{ kind: "hackathon-winner", label: "Hackathon Winner", proofUrl: "https://x.com/devendyyy/status/2079227318409601227?s=20", verification: "verified" }],
     fullPage: { image: signalCityFullPage, alt: "Full-page capture of the SignalCity website showing a crypto market visualization and market panels.", width: 1440, height: 900 },
   }),
   listed("Providus", true, 4, {

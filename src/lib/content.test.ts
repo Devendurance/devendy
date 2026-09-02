@@ -5,6 +5,7 @@ import {
   getPublicProjects,
   getProjectBySlug,
   getProjectPreviewVisual,
+  getVerifiedHackathonWinner,
   getVerifiedLiveLink,
   projects,
 } from "@/lib/content";
@@ -49,6 +50,29 @@ describe("portfolio content selectors", () => {
       expect(getVerifiedLiveLink(project)?.verification).toBe("verified");
       expect(getVerifiedLiveLink(project)?.href).toMatch(/^https:\/\//);
     }
+  });
+
+  it("exposes only verified hackathon winner proof links", () => {
+    expect(getVerifiedHackathonWinner(projects.find((project) => project.slug === "omnisrouter")!)).toMatchObject({
+      label: "Hackathon Winner",
+      proofUrl: "https://x.com/devendyyy/status/2067828697135009982?s=20",
+      verification: "verified",
+    });
+    expect(getVerifiedHackathonWinner(projects.find((project) => project.slug === "signalcity")!)).toMatchObject({
+      label: "Hackathon Winner",
+      proofUrl: "https://x.com/devendyyy/status/2079227318409601227?s=20",
+      verification: "verified",
+    });
+
+    for (const project of projects.filter((item) => !["omnisrouter", "signalcity"].includes(item.slug))) {
+      expect(getVerifiedHackathonWinner(project)).toBeUndefined();
+    }
+
+    const unverified = projects.find((project) => project.slug === "omnisrouter")!;
+    expect(getVerifiedHackathonWinner({
+      ...unverified,
+      awards: [{ ...unverified.awards[0], verification: "partial" }],
+    })).toBeUndefined();
   });
 
   it("prefers verified full-page captures and falls back safely", () => {

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 import gsap from "gsap";
 import type { Project } from "@/content/types";
-import { getVerifiedLiveLink } from "@/lib/content";
+import { getVerifiedHackathonWinner, getVerifiedLiveLink } from "@/lib/content";
+import { ProjectAwardRibbon } from "@/components/site/ProjectAwardRibbon";
 
 type FeaturedProjectStackProps = {
   projects: Project[];
@@ -41,6 +42,7 @@ export function FeaturedProjectStack({ projects }: FeaturedProjectStackProps) {
     .filter((project): project is Project => Boolean(project));
   const activeIndex = projects.findIndex((project) => project.slug === activeProject.slug);
   const liveLink = getVerifiedLiveLink(activeProject);
+  const award = getVerifiedHackathonWinner(activeProject);
 
   const selectProject = (slug: string) => {
     if (slug === activeProject.slug) return;
@@ -136,6 +138,7 @@ export function FeaturedProjectStack({ projects }: FeaturedProjectStackProps) {
                     loading="eager"
                     decoding="async"
                   />
+                  {award ? <ProjectAwardRibbon projectTitle={activeProject.title} award={award} /> : null}
                 </div>
                 <figcaption className="annotation">website preview / {activeProject.title}</figcaption>
               </figure>

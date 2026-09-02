@@ -2,8 +2,9 @@ import { useEffect, useState, type KeyboardEvent } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink, FileQuestion } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Project } from "@/content/types";
-import { getArchiveVisuals, getVerifiedLiveLink, isVerifiedProjectField } from "@/lib/content";
+import { getArchiveVisuals, getVerifiedHackathonWinner, getVerifiedLiveLink, isVerifiedProjectField } from "@/lib/content";
 import { ProjectPreviewDialog } from "@/components/site/ProjectPreviewDialog";
+import { ProjectAwardRibbon } from "@/components/site/ProjectAwardRibbon";
 
 type ProjectCardProps = {
   project: Project;
@@ -21,6 +22,7 @@ const projectStatus = (project: Project, hasVisual: boolean, hasLiveLink: boolea
 export function ProjectCard({ project, index, featured = false }: ProjectCardProps) {
   const visuals = getArchiveVisuals(project);
   const liveLink = getVerifiedLiveLink(project);
+  const award = getVerifiedHackathonWinner(project);
   const [activeVisualIndex, setActiveVisualIndex] = useState(0);
   const number = String(index + 1).padStart(2, "0");
   const hasVerifiedSummary = isVerifiedProjectField(project, "summary") && Boolean(project.summary);
@@ -85,6 +87,7 @@ export function ProjectCard({ project, index, featured = false }: ProjectCardPro
                 />
               </button>
             </ProjectPreviewDialog>
+            {award ? <ProjectAwardRibbon projectTitle={project.title} award={award} /> : null}
             {visuals.length > 1 ? (
               <div className="project-gallery-controls" aria-label={`${project.title} screenshot controls`}>
                 <button type="button" className="project-gallery-control" aria-label={`Previous ${project.title} screenshot`} aria-controls={galleryId} onClick={() => selectVisual(activeVisualIndex - 1)}>

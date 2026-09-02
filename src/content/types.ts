@@ -28,6 +28,13 @@ export type ProjectLink = {
   verification: VerificationStatus;
 };
 
+export type ProjectAward = {
+  kind: "hackathon-winner";
+  label: string;
+  proofUrl: string;
+  verification: VerificationStatus;
+};
+
 export type CaseStudySection = {
   title: string;
   body: string;
@@ -53,7 +60,7 @@ export type Project = {
   archiveVisuals?: ProjectVisual[];
   links: ProjectLink[];
   metrics: { label: string; value: string; source?: string }[];
-  awards: { label: string; source?: string }[];
+  awards: ProjectAward[];
   caseStudy?: {
     context?: CaseStudySection;
     problem?: CaseStudySection;
