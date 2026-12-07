@@ -278,3 +278,47 @@ For every real entry, collect:
 - Whether Endy can publicly claim the relationship
 
 This is especially important when work touches official repositories or well-known ecosystem teams.
+
+---
+
+# 10. Implemented archive (current state)
+
+The archive is live at `/contributions` and backed by `src/content/contributions.ts`. The implemented schema is narrower than the sketch above because every entry links to a public post, a playable build, or both:
+
+```ts
+type Contribution = {
+  slug: string;
+  title: string;
+  type: "tutorial" | "review" | "build-log" | "game";
+  year: string;
+  status: "draft" | "published";
+  summary: string;
+  stack: string[];
+  links: { label: string; href: string; kind: "article" | "game" | "reference"; verification: VerificationStatus }[];
+  visual?: ProjectVisual;
+  previewKind?: "embed" | "post-media" | "page-capture";
+  embed?: { provider: "itch"; src: string; title: string; width: number; height: number; href: string; verification: VerificationStatus };
+  verification: VerificationStatus;
+};
+```
+
+## Preview rules
+
+- `embed`: a live third-party widget is inside the preview dialog. Only itch.io supports this today (`https://itch.io/embed/<game-id>`).
+- `post-media`: the card shows media attached to the public post. It is labeled "source media" and never described as a capture.
+- `page-capture`: the card shows a Playwright capture of the linked page, with a full-page capture in the dialog.
+
+X, itch.io and opengame.io all refuse to render inside an iframe from another origin, so embedded previews are screenshots plus, where available, an official widget.
+
+## Capture pipeline
+
+```bash
+npm run capture:contribution-previews
+```
+
+The script downloads post media, captures the itch.io and OpenGame pages, and writes:
+
+- `src/assets/contributions/<slug>-card.webp`
+- `src/assets/contributions/previews/<slug>-full-page.webp`
+
+Re-run it when a post's cover media or a store page changes, then update the recorded dimensions and alt text.

@@ -6,7 +6,7 @@ test("homepage exposes the evidence-led navigation and work CTA", async ({ page 
   await expect(page.getByText("ENDURANCE UDOH", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Endurance Udoh home" })).toBeVisible();
   await expect(page.getByText("A small, deliberate set of projects I have worked on. The archive keeps the full record of everything I have built.", { exact: true })).toBeVisible();
-  await expect(page.getByText("PRs, SDK work, tutorials, tooling, research, and DX fixes I have worked on live here.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Guides, reviews, build logs and games from learning by building live here.", { exact: true })).toBeVisible();
   await expect(page.getByText("AI INFRASTRUCTURE", { exact: true })).toBeVisible();
   await expect(page.getByText("AGENTIC SYSTEMS", { exact: true })).toBeVisible();
   await expect(page.getByText("DEVELOPER ADOPTION", { exact: true })).toBeVisible();
@@ -16,6 +16,7 @@ test("homepage exposes the evidence-led navigation and work CTA", async ({ page 
   const ctaBox = await page.locator(".hero-section").getByRole("link", { name: /See the work/i }).boundingBox();
   expect(ctaBox?.height).toBeGreaterThanOrEqual(44);
   await expect(page.getByRole("link", { name: "Contributions" })).toBeVisible();
+  await expect(page.locator(".contribution-strip-item")).toHaveCount(3);
 });
 
 test("featured work is a selectable stack with verified live links", async ({ page }) => {
@@ -349,4 +350,49 @@ test("mobile route selection closes the sheet and focuses the new main content",
   await expect(page).toHaveURL(/\/work$/);
   await expect(page.locator(".mobile-nav-dialog")).toBeHidden();
   await expect(page.locator("#main-content")).toBeFocused();
+});
+
+test("contribution archive renders verified previews and the itch embed", async ({ page }) => {
+  await page.goto("/contributions");
+  await expect(page.getByRole("heading", { name: "Useful work upstream." })).toBeVisible();
+  await expect(page.locator(".contribution-card")).toHaveCount(10);
+  await expect(page.locator(".contribution-card .project-gallery-trigger")).toHaveCount(10);
+  await expect(page.getByText("10 contributions listed")).toBeVisible();
+
+  const itchCard = page.locator('[data-contribution-slug="league-of-sorcerers"]');
+  const itchLink = itchCard.getByRole("link", { name: /Play on itch.io/i });
+  await expect(itchLink).toHaveAttribute("href", "https://geniusendy.itch.io/league-of-sorcerers");
+  await expect(itchLink).toHaveAttribute("target", "_blank");
+  await expect(itchLink).toHaveAttribute("rel", "noopener noreferrer");
+
+  await itchCard.getByRole("button", { name: "Open League of Sorcerers preview" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("EMBEDDED PREVIEW")).toBeVisible();
+  await expect(dialog.locator("iframe")).toHaveAttribute("src", "https://itch.io/embed/5377113");
+  await expect(dialog.getByRole("link", { name: /Play on itch.io/i })).toHaveAttribute("href", "https://geniusendy.itch.io/league-of-sorcerers");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(itchCard.getByRole("button", { name: "Open League of Sorcerers preview" })).toBeFocused();
+});
+
+test("contribution previews stay readable on mobile and at 200 percent zoom", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/contributions");
+  await expect(page.locator(".contribution-card")).toHaveCount(10);
+  expect(await page.locator(".contribution-grid").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length)).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  const preview = page.locator('[data-contribution-slug="openbot-setup-guide"]');
+  await preview.getByRole("button", { name: "Open OpenBot setup guide preview" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("POST MEDIA", { exact: true })).toBeVisible();
+  await expect(dialog.getByRole("region", { name: "OpenBot setup guide preview" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  await page.evaluate(() => { document.documentElement.style.zoom = "2"; });
+  await expect(page.locator(".contribution-card").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390 * 2);
 });

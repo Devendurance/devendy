@@ -79,15 +79,38 @@ export type Project = {
   };
 };
 
+export type ContributionType = "tutorial" | "review" | "build-log" | "game";
+export type ContributionPreviewKind = "embed" | "post-media" | "page-capture";
+
+export type ContributionLink = {
+  label: string;
+  href: string;
+  kind: "article" | "game" | "reference";
+  verification: VerificationStatus;
+};
+
+export type ContributionEmbed = {
+  provider: "itch";
+  src: string;
+  title: string;
+  width: number;
+  height: number;
+  href: string;
+  verification: VerificationStatus;
+};
+
 export type Contribution = {
   slug: string;
   title: string;
-  type: "upstream-pr" | "sdk" | "starter-kit" | "tutorial" | "tooling" | "research" | "talk" | "docs" | "dx" | "ecosystem";
-  ecosystem?: string;
-  year?: string;
-  status?: "draft" | "published";
-  summary?: string;
-  links: { label: string; href: string }[];
+  type: ContributionType;
+  year: string;
+  status: "draft" | "published";
+  summary: string;
+  stack: string[];
+  links: ContributionLink[];
+  visual?: ProjectVisual;
+  previewKind?: ContributionPreviewKind;
+  embed?: ContributionEmbed;
   verification: VerificationStatus;
 };
 

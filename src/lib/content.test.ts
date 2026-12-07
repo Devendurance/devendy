@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  getContributionEmbed,
+  getContributionHighlights,
+  getContributionPreviewKind,
+  getContributionPreviewVisual,
+  getContributionVisual,
   getFeaturedProjects,
   getArchiveVisuals,
   getPublicProjects,
   getProjectBySlug,
   getProjectPreviewVisual,
+  getPublishedContributions,
+  getVerifiedContributionLinks,
   getVerifiedHackathonWinner,
   getVerifiedLiveLink,
   projects,
@@ -141,5 +148,74 @@ describe("portfolio content selectors", () => {
     expect(arete.summary).toBeUndefined();
     expect(arete.domains).toEqual([]);
     expect(arete.stack).toEqual([]);
+  });
+});
+
+describe("contribution archive selectors", () => {
+  it("lists the ten published contributions in editorial order", () => {
+    expect(getPublishedContributions().map((contribution) => contribution.slug)).toEqual([
+      "pi-antigravity-opencode-telegram",
+      "openbot-setup-guide",
+      "reason-machines-3d-rpg",
+      "claude-chatgpt-workflow",
+      "hermes-agents-openbot-mobile",
+      "reason-machines-fps",
+      "league-of-sorcerers",
+      "kaigen-3d-minerva-empire",
+      "minerva-empire-build-log",
+      "chog-royale",
+    ]);
+  });
+
+  it("keeps slugs unique and every primary link verified https", () => {
+    const slugs = getPublishedContributions().map((contribution) => contribution.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const contribution of getPublishedContributions()) {
+      const links = getVerifiedContributionLinks(contribution);
+      expect(links.length).toBeGreaterThan(0);
+      for (const link of links) expect(link.href).toMatch(/^https:\/\//);
+    }
+  });
+
+  it("prefers a verified full-page capture for the contribution preview", () => {
+    const sorcerers = getPublishedContributions().find((contribution) => contribution.slug === "league-of-sorcerers")!;
+    const visual = getContributionVisual(sorcerers)!;
+    expect(visual.verification).toBe("verified");
+    expect(visual.alt.length).toBeGreaterThan(0);
+    expect(getContributionPreviewVisual(sorcerers)?.src).toBe(visual.fullPage?.src);
+
+    const guide = getPublishedContributions().find((contribution) => contribution.slug === "openbot-setup-guide")!;
+    expect(getContributionVisual(guide)?.verification).toBe("verified");
+    expect(getContributionPreviewVisual(guide)?.src).toBe(getContributionVisual(guide)?.src);
+  });
+
+  it("exposes only the verified itch widget as an embed", () => {
+    const embedded = getPublishedContributions().filter((contribution) => getContributionEmbed(contribution));
+    expect(embedded.map((contribution) => contribution.slug)).toEqual(["league-of-sorcerers"]);
+    expect(getContributionEmbed(embedded[0])).toMatchObject({
+      provider: "itch",
+      src: "https://itch.io/embed/5377113",
+      href: "https://geniusendy.itch.io/league-of-sorcerers",
+      verification: "verified",
+    });
+
+    const sorcerers = embedded[0];
+    expect(getContributionEmbed({
+      ...sorcerers,
+      embed: { ...sorcerers.embed!, verification: "partial" },
+    })).toBeUndefined();
+  });
+
+  it("keeps homepage highlights to three verified entries", () => {
+    const highlights = getContributionHighlights();
+    expect(highlights).toHaveLength(3);
+    expect(highlights).toEqual(getPublishedContributions().slice(0, 3));
+  });
+
+  it("labels previews by source so media is never called a capture", () => {
+    const bySlug = (slug: string) => getPublishedContributions().find((contribution) => contribution.slug === slug)!;
+    expect(getContributionPreviewKind(bySlug("league-of-sorcerers"))).toBe("embed");
+    expect(getContributionPreviewKind(bySlug("kaigen-3d-minerva-empire"))).toBe("page-capture");
+    expect(getContributionPreviewKind(bySlug("openbot-setup-guide"))).toBe("post-media");
   });
 });

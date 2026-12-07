@@ -5,7 +5,14 @@ import { Link } from "react-router-dom";
 import { EditorialFrame } from "@/components/site/EditorialFrame";
 import { FeaturedProjectStack } from "@/components/site/FeaturedProjectStack";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import { experience, contributions, getFeaturedProjects } from "@/lib/content";
+import { experience, contributions, getContributionHighlights, getContributionVisual, getFeaturedProjects, getVerifiedContributionLinks } from "@/lib/content";
+
+const contributionTypeLabels = {
+  tutorial: "TUTORIAL",
+  review: "REVIEW",
+  "build-log": "BUILD LOG",
+  game: "GAME",
+} as const;
 
 export default function Index() {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -52,9 +59,33 @@ export default function Index() {
           </div>
         </EditorialFrame>
 
-        <EditorialFrame label="CONTRIBUTIONS" annotation="public work, as it clears" className="empty-frame">
-          <SectionHeading title="Contributions are a separate trail." intro="PRs, SDK work, tutorials, tooling, research, and DX fixes I have worked on live here." />
-          {contributions.length === 0 ? <div className="empty-state"><p className="empty-state-title">The contribution log is being assembled.</p><Link className="text-link" to="/contributions">Open the contribution archive <ArrowUpRight size={15} aria-hidden="true" /></Link></div> : null}
+        <EditorialFrame label="CONTRIBUTIONS" annotation="public work, as it clears" className={contributions.length === 0 ? "empty-frame" : undefined}>
+          <SectionHeading title="Contributions are a separate trail." intro="Guides, reviews, build logs and games from learning by building live here." />
+          {contributions.length === 0 ? <div className="empty-state"><p className="empty-state-title">The contribution log is being assembled.</p><Link className="text-link" to="/contributions">Open the contribution archive <ArrowUpRight size={15} aria-hidden="true" /></Link></div> : (
+            <>
+              <div className="contribution-strip">
+                {getContributionHighlights(3).map((contribution) => {
+                  const visual = getContributionVisual(contribution);
+                  const [primaryLink] = getVerifiedContributionLinks(contribution);
+                  return (
+                    <article key={contribution.slug} className="contribution-strip-item">
+                      {visual ? <img src={visual.src} alt="" aria-hidden="true" width={visual.width} height={visual.height} loading="lazy" decoding="async" /> : null}
+                      <div>
+                        <p className="annotation">{contributionTypeLabels[contribution.type]} · {contribution.year}</p>
+                        <h3>{contribution.title}</h3>
+                        <p>{contribution.summary}</p>
+                        {primaryLink ? <a className="text-link" href={primaryLink.href} target="_blank" rel="noopener noreferrer">{primaryLink.label} <ArrowUpRight size={14} aria-hidden="true" /></a> : null}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="section-cta-row">
+                <Link className="button button-secondary" to="/contributions">Open the contribution archive <ArrowUpRight size={16} aria-hidden="true" /></Link>
+                <span className="annotation">guides, reviews, build logs and games</span>
+              </div>
+            </>
+          )}
         </EditorialFrame>
       </section>
 

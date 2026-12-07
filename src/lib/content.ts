@@ -1,7 +1,9 @@
 import { contributions } from "@/content/contributions";
 import { experience } from "@/content/experience";
 import { projects } from "@/content/projects";
-import type { ProjectImageAsset, ProjectVisual } from "@/content/types";
+import type { Contribution, ContributionPreviewKind, ProjectImageAsset, ProjectVisual } from "@/content/types";
+
+export type { ContributionPreviewKind };
 
 export { contributions, experience, projects };
 
@@ -41,4 +43,32 @@ export const isVerifiedProjectField = (
 export const getPublishedProjectBySlug = (slug: string) => {
   const project = getProjectBySlug(slug);
   return project?.publication === "published" ? project : undefined;
+};
+
+export const getPublishedContributions = () =>
+  contributions.filter((contribution) => contribution.status === "published" && contribution.verification === "verified");
+
+export const getContributionHighlights = (limit = 3) => getPublishedContributions().slice(0, limit);
+
+export const getVerifiedContributionLinks = (contribution: Contribution) =>
+  contribution.links.filter((link) => link.verification === "verified" && /^https:\/\//i.test(link.href));
+
+export const getContributionVisual = (contribution: Contribution) =>
+  contribution.visual?.verification === "verified" ? contribution.visual : undefined;
+
+export const getContributionPreviewVisual = (contribution: Contribution) => {
+  const visual = getContributionVisual(contribution);
+  return visual ? getProjectPreviewVisual(visual) : undefined;
+};
+
+export const getContributionEmbed = (contribution: Contribution) =>
+  contribution.embed?.verification === "verified" && /^https:\/\//i.test(contribution.embed.src) ? contribution.embed : undefined;
+
+export const getContributionPreviewKind = (contribution: Contribution): ContributionPreviewKind => {
+  if (contribution.previewKind) return contribution.previewKind;
+  if (getContributionEmbed(contribution)) return "embed";
+  const linksToX = contribution.links.some(
+    (link) => link.verification === "verified" && /^https:\/\/(?:www\.)?(?:x|twitter)\.com\//i.test(link.href),
+  );
+  return linksToX ? "post-media" : "page-capture";
 };

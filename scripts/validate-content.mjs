@@ -96,8 +96,38 @@ for (const match of projectSource.matchAll(/\{[^{}]*kind:\s*\"live\"[^{}]*\}/g))
   if (!href || !/^https:\/\//i.test(href)) violations.push(`live project links must use https: (${href ?? "missing href"})`);
   if (verification !== "verified") violations.push(`live project links must be verified (${href ?? "missing href"})`);
 }
-const publicRoot = path.join(root, "public");
-if (fs.existsSync(publicRoot)) {
+const contributionSourcePath = path.join(sourceRoot, "content", "contributions.ts");
+const contributionSource = fs.existsSync(contributionSourcePath) ? fs.readFileSync(contributionSourcePath, "utf8") : "";
+for (const match of contributionSource.matchAll(/from\s+"@\/assets\/contributions\/([^"]+)"/g)) {
+  const asset = match[1];
+  if (!fs.existsSync(path.join(sourceRoot, "assets", "contributions", asset))) violations.push(`missing contribution visual asset: ${asset}`);
+}
+const contributionUrls = [
+  "https://x.com/geniusendy/status/2117587797787754926",
+  "https://x.com/geniusendy/status/2121216280258601287",
+  "https://x.com/geniusendy/status/2118728600178266289",
+  "https://x.com/geniusendy/status/2119777558128423107",
+  "https://x.com/geniusendy/status/2121567046173347958",
+  "https://x.com/geniusendy/status/2121691649784864934",
+  "https://x.com/geniusendy/status/2122357385058566569",
+  "https://x.com/geniusendy/status/2124436913612304444",
+  "https://x.com/geniusendy/status/2125748917824594006",
+  "https://x.com/geniusendy/status/2118324072752848964",
+  "https://geniusendy.itch.io/league-of-sorcerers",
+  "https://opengame.io/@geniusendy/minerva-empire",
+];
+for (const url of contributionUrls) {
+  if (!contributionSource.includes(url)) violations.push(`missing contribution source link: ${url}`);
+}
+if (!contributionSource.includes('src: "https://itch.io/embed/5377113"')) violations.push("missing verified itch embed widget");
+if (contributionSource.match(/href:\s*"(?!https:\/\/)/)) violations.push("contribution links must use https:");
+if (/alt:\s*""/.test(contributionSource)) violations.push("contribution visuals must have non-empty alt text");
+if (!/visual:\s*\{[\s\S]*?verification:\s*"verified"/.test(contributionSource)) violations.push("contribution visuals must carry verified status");
+if (/fullPage:\s*\{[\s\S]*?(?:width|height):\s*(?:0|-\d)/.test(contributionSource)) violations.push("contribution full-page visuals must have positive dimensions");
+const contributionSlugs = [...contributionSource.matchAll(/^\s{4}slug:\s*"([^"]+)"/gm)].map((match) => match[1]);
+if (new Set(contributionSlugs).size !== contributionSlugs.length) violations.push("contribution slugs must be unique");
+
+const publicRoot = path.join(root, "public");if (fs.existsSync(publicRoot)) {
   for (const entry of fs.readdirSync(publicRoot, { withFileTypes: true })) {
     if (entry.isFile() && /\.(svg|html|txt|xml)$/.test(entry.name)) files.push(path.join(publicRoot, entry.name));
   }

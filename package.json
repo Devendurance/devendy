@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "capture:project-previews": "node scripts/capture-project-previews.mjs",
+    "capture:contribution-previews": "node scripts/capture-contribution-previews.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
