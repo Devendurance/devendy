@@ -44,9 +44,9 @@ test("featured work is a selectable stack with verified live links", async ({ pa
     await expect(projectLink).toHaveAttribute("rel", "noopener noreferrer");
 
     const proofUrl = slug === "omnisrouter"
-      ? "https://x.com/devendyyy/status/2067828697135009982?s=20"
+      ? "https://x.com/geniusendy/status/2067828697135009982?s=20"
       : slug === "signalcity"
-        ? "https://x.com/devendyyy/status/2079227318409601227?s=20"
+        ? "https://x.com/geniusendy/status/2079227318409601227?s=20"
         : undefined;
     const ribbon = page.getByRole("tabpanel").getByRole("link", { name: new RegExp(`Hackathon Winner, view proof for ${title}`) });
     await expect(ribbon).toHaveCount(proofUrl ? 1 : 0);
@@ -99,8 +99,8 @@ test("archive presents verified screenshots and truthful pending states", async 
   await expect(page.getByRole("link", { name: /View live project/i })).toHaveCount(7);
   await expect(page.getByRole("link", { name: /Hackathon Winner, view proof for/i })).toHaveCount(2);
   for (const [slug, href] of [
-    ["omnisrouter", "https://x.com/devendyyy/status/2067828697135009982?s=20"],
-    ["signalcity", "https://x.com/devendyyy/status/2079227318409601227?s=20"],
+    ["omnisrouter", "https://x.com/geniusendy/status/2067828697135009982?s=20"],
+    ["signalcity", "https://x.com/geniusendy/status/2079227318409601227?s=20"],
   ] as const) {
     const card = page.locator(`[data-project-slug="${slug}"]`);
     const ribbon = card.getByRole("link", { name: /Hackathon Winner, view proof for/i });

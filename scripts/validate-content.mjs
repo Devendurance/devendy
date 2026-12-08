@@ -62,8 +62,8 @@ for (const url of [
   if (!projectSource.includes(url)) violations.push(`missing verified archive project URL: ${url}`);
 }
 const awardProofUrls = [
-  "https://x.com/devendyyy/status/2067828697135009982?s=20",
-  "https://x.com/devendyyy/status/2079227318409601227?s=20",
+  "https://x.com/geniusendy/status/2067828697135009982?s=20",
+  "https://x.com/geniusendy/status/2079227318409601227?s=20",
 ];
 for (const url of awardProofUrls) {
   if (!projectSource.includes(url)) violations.push(`missing verified hackathon proof URL: ${url}`);

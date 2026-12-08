@@ -62,12 +62,12 @@ describe("portfolio content selectors", () => {
   it("exposes only verified hackathon winner proof links", () => {
     expect(getVerifiedHackathonWinner(projects.find((project) => project.slug === "omnisrouter")!)).toMatchObject({
       label: "Hackathon Winner",
-      proofUrl: "https://x.com/devendyyy/status/2067828697135009982?s=20",
+      proofUrl: "https://x.com/geniusendy/status/2067828697135009982?s=20",
       verification: "verified",
     });
     expect(getVerifiedHackathonWinner(projects.find((project) => project.slug === "signalcity")!)).toMatchObject({
       label: "Hackathon Winner",
-      proofUrl: "https://x.com/devendyyy/status/2079227318409601227?s=20",
+      proofUrl: "https://x.com/geniusendy/status/2079227318409601227?s=20",
       verification: "verified",
     });
 
