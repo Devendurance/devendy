@@ -127,9 +127,25 @@ if (/fullPage:\s*\{[\s\S]*?(?:width|height):\s*(?:0|-\d)/.test(contributionSourc
 const contributionSlugs = [...contributionSource.matchAll(/^\s{4}slug:\s*"([^"]+)"/gm)].map((match) => match[1]);
 if (new Set(contributionSlugs).size !== contributionSlugs.length) violations.push("contribution slugs must be unique");
 
-const publicRoot = path.join(root, "public");if (fs.existsSync(publicRoot)) {
+const publicRoot = path.join(root, "public");
+if (fs.existsSync(publicRoot)) {
   for (const entry of fs.readdirSync(publicRoot, { withFileTypes: true })) {
     if (entry.isFile() && /\.(svg|html|txt|xml)$/.test(entry.name)) files.push(path.join(publicRoot, entry.name));
+  }
+}
+const faviconAssets = ["favicon.ico", "favicon-16.png", "favicon-32.png", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png", "site.webmanifest"];
+for (const asset of faviconAssets) {
+  if (!fs.existsSync(path.join(publicRoot, asset))) violations.push(`missing favicon asset: ${asset}`);
+}
+const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
+for (const href of ["/favicon.ico", "/favicon-16.png", "/favicon-32.png", "/favicon-192.png", "/apple-touch-icon.png", "/site.webmanifest"]) {
+  if (!indexHtml.includes(`href="${href}"`)) violations.push(`index.html is missing icon link: ${href}`);
+}
+const manifestPath = path.join(publicRoot, "site.webmanifest");
+if (fs.existsSync(manifestPath)) {
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  for (const icon of manifest.icons ?? []) {
+    if (!fs.existsSync(path.join(publicRoot, String(icon.src).replace(/^\//, "")))) violations.push(`manifest references missing icon: ${icon.src}`);
   }
 }
 const forbidden = [/Pre-Growth Strategist/i, /before you spend/i, /high-performing/i, /converting readers/i, /viral threads?/i, /substack/i, /lovable/i];
