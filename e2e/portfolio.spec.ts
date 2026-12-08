@@ -19,6 +19,7 @@ test("homepage exposes the evidence-led navigation and work CTA", async ({ page 
   await expect(page.locator(".contribution-strip-item")).toHaveCount(3);
   await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute("href", "/favicon.ico");
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
+  await expect(page.locator(".site-footer").getByRole("link", { name: "X" })).toHaveAttribute("href", "https://x.com/geniusendy");
 });
 
 test("featured work is a selectable stack with verified live links", async ({ page }) => {

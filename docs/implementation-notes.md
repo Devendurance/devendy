@@ -300,7 +300,7 @@ No "award-winning" metadata without evidence.
 
 Research supplied these observed public links:
 
-- X: `https://x.com/devendyyy`
+- X: `https://x.com/geniusendy`
 - Telegram: `https://t.me/devendurance`
 - Calendly: `https://calendly.com/devendurance/30mins-with-endurance`
 - Substack: `https://devendurance.substack.com/`

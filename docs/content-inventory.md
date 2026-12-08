@@ -124,7 +124,7 @@ Do not imply employment from an ambassador/community relationship.
 
 | Surface | Observed URL | Status |
 |---|---|---|
-| X | `https://x.com/devendyyy` | Confirm desired/current |
+| X | `https://x.com/geniusendy` | Confirmed |
 | Telegram | `https://t.me/devendurance` | Confirm desired/current |
 | Calendly | `https://calendly.com/devendurance/30mins-with-endurance` | Confirm desired/current |
 | Substack | `https://devendurance.substack.com/` | Confirm desired/current |

@@ -141,6 +141,9 @@ const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 for (const href of ["/favicon.ico", "/favicon-16.png", "/favicon-32.png", "/favicon-192.png", "/apple-touch-icon.png", "/site.webmanifest"]) {
   if (!indexHtml.includes(`href="${href}"`)) violations.push(`index.html is missing icon link: ${href}`);
 }
+if (!indexHtml.includes('content="@geniusendy"')) violations.push("index.html twitter:site must be @geniusendy");
+const siteSource = fs.readFileSync(path.join(sourceRoot, "content", "site.ts"), "utf8");
+if (!siteSource.includes('x: "https://x.com/geniusendy"')) violations.push("the public X profile link must be https://x.com/geniusendy");
 const manifestPath = path.join(publicRoot, "site.webmanifest");
 if (fs.existsSync(manifestPath)) {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));

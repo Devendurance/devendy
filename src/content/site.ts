@@ -7,7 +7,7 @@ export const siteMeta = {
   siteUrl: import.meta.env.VITE_SITE_URL || "http://localhost:5173",
   socialImage: "/og-cover.svg",
   links: {
-    x: "https://x.com/devendyyy",
+    x: "https://x.com/geniusendy",
     telegram: "https://t.me/devendurance",
     calendly: "https://calendly.com/devendurance/30mins-with-endurance",
   },
