@@ -25,6 +25,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       prevent: (node) => Boolean(node.closest(".project-preview-dialog, .mobile-nav-dialog")),
     });
     const locks = new Set<string>();
+    // Lenis calls preventDefault on touchmove while stopped, so a lock must only
+    // be taken when a modal is actually open. Locking on pointerdown freezes
+    // mobile scrolling when a swipe starts on a preview card and never opens it.
     const onScrollLockChange = (event: Event) => {
       const detail = (event as CustomEvent<{ key?: string; locked?: boolean }>).detail;
       if (!detail?.key) return;

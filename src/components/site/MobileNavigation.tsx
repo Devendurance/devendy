@@ -97,6 +97,10 @@ export default function MobileNavigation() {
 
   useEffect(() => {
     if (!open) return;
+    if (!scrollCapturedRef.current) {
+      pageScrollYRef.current = window.scrollY;
+      scrollCapturedRef.current = true;
+    }
     window.dispatchEvent(new CustomEvent("endy:scroll-lock", { detail: { key: "mobile-nav", locked: true, scrollY: pageScrollYRef.current } }));
     return () => {
       window.dispatchEvent(new CustomEvent("endy:scroll-lock", { detail: { key: "mobile-nav", locked: false } }));
@@ -168,14 +172,6 @@ export default function MobileNavigation() {
     }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : CLOSE_DURATION);
   };
 
-  const lockBeforeOpen = () => {
-    if (!open) {
-      pageScrollYRef.current = window.scrollY;
-      scrollCapturedRef.current = true;
-    }
-    window.dispatchEvent(new CustomEvent("endy:scroll-lock", { detail: { key: "mobile-nav", locked: true, scrollY: pageScrollYRef.current } }));
-  };
-
   return (
     <div ref={rootRef} className="mobile-navigation">
       <DialogPrimitive.Root
@@ -204,13 +200,9 @@ export default function MobileNavigation() {
             aria-expanded={open}
             aria-controls="mobile-navigation-sheet"
             onPointerDown={(event) => {
-              lockBeforeOpen();
               // Keep the sticky trigger from being scrolled to its pre-sticky
               // document position while the dialog mounts.
               if (event.pointerType === "mouse") event.preventDefault();
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") lockBeforeOpen();
             }}
           >
             <MenuIcon open={open} />

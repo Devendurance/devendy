@@ -247,6 +247,12 @@ Avoid:
 
 Respect reduced-motion preferences.
 
+## Modal scroll locking
+
+Lenis cancels `touchmove` while stopped, so a scroll lock must be taken only when a dialog is actually open, and released in the same effect cleanup.
+
+Never lock on `pointerdown`. A swipe that starts on a preview card and never opens the dialog leaves the page locked until another dialog is opened and closed. Capture the scroll position when the dialog opens instead.
+
 ---
 
 # 9. Performance

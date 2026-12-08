@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 test("homepage exposes the evidence-led navigation and work CTA", async ({ page }) => {
   await page.goto("/");
@@ -350,6 +350,84 @@ test("mobile route selection closes the sheet and focuses the new main content",
   await expect(page).toHaveURL(/\/work$/);
   await expect(page.locator(".mobile-nav-dialog")).toBeHidden();
   await expect(page.locator("#main-content")).toBeFocused();
+});
+
+test.describe("touch scrolling over preview cards", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  const dragUp = async (context: BrowserContext, page: Page, x: number, y: number, steps = 10) => {
+    const client = await context.newCDPSession(page);
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let step = 1; step <= steps; step += 1) {
+      await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - step * 28 }] });
+      await page.waitForTimeout(20);
+    }
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+
+  const trackScrollLocks = async (page: Page) => {
+    await page.addInitScript(() => {
+      const target = window as Window & { __scrollLocks?: boolean[] };
+      target.__scrollLocks = [];
+      window.addEventListener("endy:scroll-lock", (event) => {
+        const detail = (event as CustomEvent<{ locked?: boolean }>).detail;
+        target.__scrollLocks?.push(Boolean(detail?.locked));
+      });
+    });
+  };
+
+  test("a swipe that starts on a contribution preview scrolls instead of freezing", async ({ context, page }) => {
+    await trackScrollLocks(page);
+    await page.goto("/contributions");
+    const frame = page.locator('[data-contribution-slug="league-of-sorcerers"] .project-gallery-frame');
+    await frame.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, -120));
+    const box = await frame.boundingBox();
+    const before = await page.evaluate(() => window.scrollY);
+
+    await dragUp(context, page, Math.round((box?.x ?? 0) + (box?.width ?? 0) / 2), Math.round((box?.y ?? 0) + (box?.height ?? 0) / 2));
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+    expect(await page.evaluate(() => (window as Window & { __scrollLocks?: boolean[] }).__scrollLocks)).toEqual([]);
+  });
+
+  test("a swipe that starts on a project preview scrolls instead of freezing", async ({ context, page }) => {
+    await trackScrollLocks(page);
+    await page.goto("/work");
+    const frame = page.locator('[data-project-slug="nostos"] .project-gallery-frame');
+    await frame.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, -120));
+    const box = await frame.boundingBox();
+    const before = await page.evaluate(() => window.scrollY);
+
+    await dragUp(context, page, Math.round((box?.x ?? 0) + (box?.width ?? 0) / 2), Math.round((box?.y ?? 0) + (box?.height ?? 0) / 2));
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+    expect(await page.evaluate(() => (window as Window & { __scrollLocks?: boolean[] }).__scrollLocks)).toEqual([]);
+  });
+
+  test("tapping a preview locks the page only while the dialog is open", async ({ context, page }) => {
+    await trackScrollLocks(page);
+    await page.goto("/contributions");
+    const card = page.locator('[data-contribution-slug="league-of-sorcerers"]');
+    await card.scrollIntoViewIfNeeded();
+    const triggerBox = await card.getByRole("button", { name: "Open League of Sorcerers preview" }).boundingBox();
+    const before = await page.evaluate(() => window.scrollY);
+
+    await page.touchscreen.tap((triggerBox?.x ?? 0) + (triggerBox?.width ?? 0) / 2, (triggerBox?.y ?? 0) + (triggerBox?.height ?? 0) / 2);
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    expect(await page.evaluate(() => (window as Window & { __scrollLocks?: boolean[] }).__scrollLocks)).toEqual([true]);
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    expect(await page.evaluate(() => (window as Window & { __scrollLocks?: boolean[] }).__scrollLocks)).toEqual([true, false]);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+
+    const box = await card.locator(".project-gallery-frame").boundingBox();
+    await dragUp(context, page, Math.round((box?.x ?? 0) + (box?.width ?? 0) / 2), Math.round((box?.y ?? 0) + (box?.height ?? 0) / 2));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+  });
 });
 
 test("contribution archive renders verified previews and the itch embed", async ({ page }) => {

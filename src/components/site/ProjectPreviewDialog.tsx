@@ -1,4 +1,4 @@
-import { cloneElement, useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
@@ -34,14 +34,16 @@ export function ProjectPreviewDialog({
   const [failedThumbnail, setFailedThumbnail] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const touchState = useRef<{ y: number } | null>(null);
+  const capturedScrollY = useRef<number | null>(null);
   const visual = visuals[activeVisualIndex];
   const preview = getProjectPreviewVisual(visual);
   const liveLink = getVerifiedLiveLink(project);
   const number = String(activeVisualIndex + 1).padStart(2, "0");
   const total = String(visuals.length).padStart(2, "0");
 
-  const lockBeforeOpen = () => {
-    window.dispatchEvent(new CustomEvent("endy:scroll-lock", { detail: { key: "project-preview", locked: true, scrollY: window.scrollY } }));
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) capturedScrollY.current = window.scrollY;
+    setOpen(nextOpen);
   };
 
   useEffect(() => {
@@ -55,7 +57,9 @@ export function ProjectPreviewDialog({
 
   useEffect(() => {
     if (!open) return;
-    window.dispatchEvent(new CustomEvent("endy:scroll-lock", { detail: { key: "project-preview", locked: true, scrollY: window.scrollY } }));
+    const scrollY = capturedScrollY.current ?? window.scrollY;
+    capturedScrollY.current = null;
+    window.dispatchEvent(new CustomEvent("endy:scroll-lock", { detail: { key: "project-preview", locked: true, scrollY } }));
     return () => {
       window.dispatchEvent(new CustomEvent("endy:scroll-lock", { detail: { key: "project-preview", locked: false } }));
     };
@@ -164,19 +168,8 @@ export function ProjectPreviewDialog({
   );
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {cloneElement(children, {
-          onPointerDown: (event: React.PointerEvent) => {
-            lockBeforeOpen();
-            children.props.onPointerDown?.(event);
-          },
-          onKeyDown: (event: React.KeyboardEvent) => {
-            if (event.key === "Enter" || event.key === " ") lockBeforeOpen();
-            children.props.onKeyDown?.(event);
-          },
-        })}
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent
         className={`project-preview-dialog project-preview-dialog-accent-${(index % 5) + 1}`}
         overlayClassName="project-preview-overlay"
