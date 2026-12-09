@@ -1,7 +1,9 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Analytics } from "@vercel/analytics/react";
+import { Analytics as VercelAnalytics } from "@vercel/analytics/react";
+import { Analytics as XRayAnalytics } from "@hellyeah/x-ray/react";
 import SiteLayout from "@/components/site/SiteLayout";
 import RouteMeta from "@/components/site/RouteMeta";
+import { XRAY_HOST_URL, XRAY_WEBSITE_ID } from "@/lib/tracking";
 import Index from "./pages/Index.tsx";
 import Work from "./pages/Work.tsx";
 import Project from "./pages/Project.tsx";
@@ -24,7 +26,8 @@ const App = () => (
         <Route path="*" element={<NotFound />} />
       </Routes>
     </SiteLayout>
-    <Analytics />
+    <XRayAnalytics websiteId={XRAY_WEBSITE_ID} hostUrl={XRAY_HOST_URL} />
+    <VercelAnalytics />
   </BrowserRouter>
 );
 

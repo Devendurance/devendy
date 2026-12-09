@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ContactFormValues } from "@/lib/contact";
 import { validateContactForm } from "@/lib/contact";
+import { identifyLead, trackRegistrationComplete } from "@/lib/tracking";
 
 const WEB3FORMS_ACCESS_KEY = "b42c34a3-58d0-4fb7-be5b-8e95e5b4b672";
 const initialForm: ContactFormValues = { name: "", email: "", collaboration: "", projectUrl: "", message: "", botcheck: "" };
@@ -22,6 +23,8 @@ export default function ContactForm() {
       const response = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, signal: controller.signal, body: JSON.stringify({ access_key: WEB3FORMS_ACCESS_KEY, name: form.name.trim(), email: form.email.trim(), service: form.collaboration, project_url: form.projectUrl.trim(), message: form.message.trim(), botcheck: form.botcheck, subject: `Technical collaboration from ${form.name.trim()}` }) });
       const data = await response.json().catch(() => ({ success: false }));
       if (!response.ok || !data.success) throw new Error("Submission failed");
+      identifyLead(form.email.trim());
+      trackRegistrationComplete();
       setState("success");
     } catch { setState("error"); } finally { window.clearTimeout(timeout); }
   };
