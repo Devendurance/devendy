@@ -445,9 +445,9 @@ test.describe("touch scrolling over preview cards", () => {
 test("contribution archive renders verified previews and the itch embed", async ({ page }) => {
   await page.goto("/contributions");
   await expect(page.getByRole("heading", { name: "Useful work upstream." })).toBeVisible();
-  await expect(page.locator(".contribution-card")).toHaveCount(10);
-  await expect(page.locator(".contribution-card .project-gallery-trigger")).toHaveCount(10);
-  await expect(page.getByText("10 contributions listed")).toBeVisible();
+  await expect(page.locator(".contribution-card")).toHaveCount(11);
+  await expect(page.locator(".contribution-card .project-gallery-trigger")).toHaveCount(11);
+  await expect(page.getByText("11 contributions listed")).toBeVisible();
 
   const itchCard = page.locator('[data-contribution-slug="league-of-sorcerers"]');
   const itchLink = itchCard.getByRole("link", { name: /Play on itch.io/i });
@@ -466,10 +466,32 @@ test("contribution archive renders verified previews and the itch embed", async 
   await expect(itchCard.getByRole("button", { name: "Open League of Sorcerers preview" })).toBeFocused();
 });
 
+test("contribution categories filter the archive and keep counts", async ({ page }) => {
+  await page.goto("/contributions");
+  await expect(page.locator(".contribution-filter")).toHaveCount(6);
+  await expect(page.getByRole("button", { name: "All 11" })).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("button", { name: "Open source 1" }).click();
+  await expect(page.getByRole("button", { name: "Open source 1" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".contribution-card")).toHaveCount(1);
+  await expect(page.locator('[data-contribution-slug="telepi-v050-model-discovery"]')).toBeVisible();
+  await expect(page.locator(".contribution-card .project-state")).toHaveText("OPEN SOURCE · 2026");
+
+  await page.getByRole("button", { name: "Games 2" }).click();
+  await expect(page.locator(".contribution-card")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Open source 1" })).toHaveAttribute("aria-pressed", "false");
+
+  await page.getByRole("button", { name: "Tutorials 4" }).click();
+  await expect(page.locator(".contribution-card")).toHaveCount(4);
+
+  await page.getByRole("button", { name: "All 11" }).click();
+  await expect(page.locator(".contribution-card")).toHaveCount(11);
+});
+
 test("contribution previews stay readable on mobile and at 200 percent zoom", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/contributions");
-  await expect(page.locator(".contribution-card")).toHaveCount(10);
+  await expect(page.locator(".contribution-card")).toHaveCount(11);
   expect(await page.locator(".contribution-grid").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length)).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 

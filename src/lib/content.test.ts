@@ -160,8 +160,9 @@ describe("portfolio content selectors", () => {
 });
 
 describe("contribution archive selectors", () => {
-  it("lists the ten published contributions in editorial order", () => {
+  it("lists the eleven published contributions in editorial order", () => {
     expect(getPublishedContributions().map((contribution) => contribution.slug)).toEqual([
+      "telepi-v050-model-discovery",
       "pi-antigravity-opencode-telegram",
       "openbot-setup-guide",
       "reason-machines-3d-rpg",

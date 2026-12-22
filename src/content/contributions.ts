@@ -9,10 +9,42 @@ import sorcerersCard from "@/assets/contributions/league-of-sorcerers-card.webp"
 import minervaCard from "@/assets/contributions/minerva-empire-card.webp";
 import minervaBuildCard from "@/assets/contributions/minerva-empire-build-log-card.webp";
 import chogCard from "@/assets/contributions/chog-royale-card.webp";
+import telepiReleaseCard from "@/assets/contributions/telepi-v050-release-card.webp";
 import sorcerersFullPage from "@/assets/contributions/previews/league-of-sorcerers-full-page.webp";
 import minervaFullPage from "@/assets/contributions/previews/minerva-empire-full-page.webp";
+import telepiReleaseFullPage from "@/assets/contributions/previews/telepi-v050-release-full-page.webp";
 
 export const contributions: Contribution[] = [
+  {
+    slug: "telepi-v050-model-discovery",
+    title: "TelePi v0.5.0: model discovery and selection",
+    type: "oss",
+    year: "2026",
+    status: "published",
+    summary:
+      "An upstream contribution to TelePi, the Telegram bridge for the Pi coding agent: synced the model catalog with Pi 1.4, added grouped and searchable /model discovery, and kept model choices per chat or topic. Shipped in TelePi v0.5.0.",
+    stack: ["TypeScript", "Pi SDK", "Telegram"],
+    previewKind: "page-capture",
+    links: [
+      { label: "Read the release", href: "https://github.com/benedict2310/TelePi/releases/tag/v0.5.0", kind: "article", verification: "verified" },
+      { label: "Pull request #34", href: "https://github.com/benedict2310/TelePi/pull/34", kind: "reference", verification: "verified" },
+    ],
+    visual: {
+      src: telepiReleaseCard,
+      alt: "TelePi v0.5.0 release page showing the Pi SDK 1.10 upgrade notes and the model discovery features.",
+      width: 1600,
+      height: 900,
+      fullPage: {
+        src: telepiReleaseFullPage,
+        alt: "Full-page capture of the TelePi v0.5.0 release notes with the contributor credits.",
+        width: 1600,
+        height: 1941,
+        verification: "verified",
+      },
+      verification: "verified",
+    },
+    verification: "verified",
+  },
   {
     slug: "pi-antigravity-opencode-telegram",
     title: "Pi, Antigravity and OpenCode on Telegram",
