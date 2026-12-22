@@ -143,6 +143,7 @@ export const projects: Project[] = [
     imageAlt: "CHog Royale trailer frame showing the card and tower strategy game battlefield.",
     width: 1600,
     height: 900,
+    liveUrl: "https://chogroyale.vercel.app/",
   }),
   listed("Minerva Empire", true, 5, {
     title: "Minerva Empire",

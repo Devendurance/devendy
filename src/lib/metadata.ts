@@ -29,7 +29,7 @@ export const getRouteMeta = (path: string) => {
       : "Work | Endurance Udoh (Endy)"
     : path === "/404"
       ? "Page not found | Endurance Udoh (Endy)"
-      : routeTitles[path] ?? "Field note | Endy";
+      : routeTitles[path] ?? "Page not found | Endurance Udoh (Endy)";
   const description = isProjectRoute
     ? project?.oneLiner
       ? `${project.oneLiner} A project by Endurance Udoh (Endy), creative engineer.`
@@ -64,7 +64,7 @@ export const getStructuredData = (path: string) => {
     jobTitle: "Creative Engineer",
     description: siteMeta.description,
     knowsAbout: ["AI infrastructure", "Creative APIs", "AI media", "AI agents", "Model Context Protocol (MCP)", "Games", "Interactive prototypes", "Web3", "Developer tooling"],
-    sameAs: ["https://x.com/geniusendy", "https://github.com/Devendurance", "https://t.me/devendurance"],
+    sameAs: ["https://x.com/geniusendy", "https://github.com/Devendurance", "https://t.me/devendurance", "https://medium.com/@devendurance"],
   };
   const website = {
     "@type": "WebSite",

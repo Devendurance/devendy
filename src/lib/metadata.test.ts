@@ -22,7 +22,7 @@ describe("route metadata", () => {
     const person = graph.find((node) => node["@type"] === "Person")!;
     expect(person.name).toBe("Endurance Udoh");
     expect(person.alternateName).toEqual(["Endy", "geniusendy"]);
-    expect(person.sameAs).toEqual(["https://x.com/geniusendy", "https://github.com/Devendurance", "https://t.me/devendurance"]);
+    expect(person.sameAs).toEqual(["https://x.com/geniusendy", "https://github.com/Devendurance", "https://t.me/devendurance", "https://medium.com/@devendurance"]);
     expect(graph.map((node) => node["@type"])).toEqual(["Person", "WebSite", "ProfilePage"]);
 
     const workGraph = getStructuredData("/work")["@graph"] as Array<Record<string, unknown>>;

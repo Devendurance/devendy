@@ -114,7 +114,7 @@ export function FeaturedProjectStack({ projects }: FeaturedProjectStackProps) {
           </div>
           <div className="project-stack-panel-body">
             <div className="project-stack-copy">
-              <p className="annotation">field note / {projectNumber(projects, activeProject.slug)}</p>
+              <p className="annotation">selected work / {projectNumber(projects, activeProject.slug)}</p>
               <h3>{activeProject.title}</h3>
               {activeProject.oneLiner ? <p className="project-stack-tagline">{activeProject.oneLiner}</p> : <p className="project-pending">Project details are being verified.</p>}
               <p className="project-stack-note">A live interface preview, with the longer evidence record still being assembled.</p>

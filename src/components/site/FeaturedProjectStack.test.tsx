@@ -56,6 +56,14 @@ describe("FeaturedProjectStack", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "Project 04, CHog Royale" }));
     expect(screen.queryByRole("link", { name: /Hackathon Winner, view proof/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View project/i })).toHaveAttribute("href", "https://chogroyale.vercel.app/");
+  });
+
+  it("shows a pending status instead of claiming a verified link", () => {
+    const projects = getFeaturedProjects().map((project) => project.slug === "chog-royale" ? { ...project, links: [] } : project);
+    render(<FeaturedProjectStack projects={projects} />);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Project 04, CHog Royale" }));
     expect(screen.queryByRole("link", { name: /View project/i })).not.toBeInTheDocument();
     expect(screen.getByText("Live link pending")).toBeInTheDocument();
     expect(screen.getByText("Live link is being verified.")).toBeInTheDocument();

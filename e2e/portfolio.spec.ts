@@ -58,23 +58,18 @@ test("featured work is a selectable stack with verified live links", async ({ pa
     ["01", "nostos", "Nostos", "https://www.usenostos.xyz/"],
     ["02", "league-of-sorcerers", "League of Sorcerers", "https://geniusendy.itch.io/league-of-sorcerers"],
     ["03", "signalcity", "SignalCity", "https://cmcsignalcity.vercel.app/"],
-    ["04", "chog-royale", "CHog Royale", null],
+    ["04", "chog-royale", "CHog Royale", "https://chogroyale.vercel.app/"],
     ["05", "minerva-empire", "Minerva Empire", "https://opengame.io/@geniusendy/minerva-empire"],
   ] as const) {
     await page.getByRole("tab", { name: `Project ${number}, ${title}` }).click();
     await expect(page.getByRole("tabpanel")).toHaveAttribute("data-project-slug", slug);
     await expect(page.getByRole("tabpanel").getByRole("img")).toBeVisible();
     const projectLink = page.getByRole("tabpanel").getByRole("link", { name: /View project/i });
-    if (href) {
-      await expect(projectLink).toHaveAttribute("href", href);
-      await expect(projectLink).toHaveAttribute("target", "_blank");
-      await expect(projectLink).toHaveAttribute("rel", "noopener noreferrer");
-      await expect(page.getByRole("tabpanel").getByText("Live site verified")).toBeVisible();
-    } else {
-      await expect(projectLink).toHaveCount(0);
-      await expect(page.getByRole("tabpanel").getByText("Live link pending", { exact: true })).toBeVisible();
-      await expect(page.getByRole("tabpanel").getByText("Live link is being verified.", { exact: true })).toBeVisible();
-    }
+    await expect(projectLink).toHaveAttribute("href", href);
+    await expect(projectLink).toHaveAttribute("target", "_blank");
+    await expect(projectLink).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(page.getByRole("tabpanel").getByText("Live site verified")).toBeVisible();
+    await expect(page.getByRole("tabpanel").getByText(`selected work / ${number}`, { exact: true })).toBeVisible();
 
     const proofUrl = slug === "signalcity"
       ? "https://x.com/geniusendy/status/2079227318409601227?s=20"
@@ -128,7 +123,7 @@ test("archive presents verified screenshots and truthful pending states", async 
   await expect(page.locator(".project-showcase-card")).toHaveCount(20);
   await expect(page.locator(".project-gallery-frame img")).toHaveCount(19);
   await expect(page.locator(".project-gallery-fallback")).toHaveCount(1);
-  await expect(page.getByRole("link", { name: /View live project/i })).toHaveCount(17);
+  await expect(page.getByRole("link", { name: /View live project/i })).toHaveCount(18);
   await expect(page.getByRole("link", { name: /Hackathon Winner, view proof for/i })).toHaveCount(2);
   for (const [slug, href] of [
     ["omnisrouter", "https://x.com/geniusendy/status/2067828697135009982?s=20"],
@@ -151,6 +146,7 @@ test("archive presents verified screenshots and truthful pending states", async 
     ["nostos", "https://www.usenostos.xyz/"],
     ["league-of-sorcerers", "https://geniusendy.itch.io/league-of-sorcerers"],
     ["signalcity", "https://cmcsignalcity.vercel.app/"],
+    ["chog-royale", "https://chogroyale.vercel.app/"],
     ["minerva-empire", "https://opengame.io/@geniusendy/minerva-empire"],
     ["omnisrouter", "https://useomnis.vercel.app/"],
     ["providus", "https://useprovidus.vercel.app/"],
@@ -181,9 +177,6 @@ test("archive presents verified screenshots and truthful pending states", async 
   const fullroar = page.locator('[data-project-slug="fullroar"]');
   await expect(fullroar.getByRole("img")).toBeVisible();
   await expect(fullroar.getByRole("link", { name: /View live project/i })).toHaveCount(0);
-  const chog = page.locator('[data-project-slug="chog-royale"]');
-  await expect(chog.getByRole("img")).toBeVisible();
-  await expect(chog.getByRole("link", { name: /View live project/i })).toHaveCount(0);
   const desktopColumns = await page.locator(".archive-grid").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
   expect(desktopColumns).toBe(2);
 });
@@ -254,9 +247,8 @@ test("verified archive screenshots open a scrollable, focus-restoring preview", 
       await expect(dialog.getByRole("link", { name: /view live project/i })).toHaveCount(0);
       await expect(dialog.getByRole("img")).toHaveAttribute("src", /fullroar-home/);
     } else if (slug === "chog-royale") {
-      await expect(dialog.getByRole("link", { name: /view live project/i })).toHaveCount(0);
+      await expect(dialog.getByRole("link", { name: /view live project/i })).toHaveAttribute("href", "https://chogroyale.vercel.app/");
       await expect(dialog.getByRole("img")).toHaveAttribute("src", /chog-royale-card/);
-      await expect(dialog.getByText("Live destination is still being verified.")).toBeVisible();
     } else {
       await expect(dialog.getByRole("img")).toHaveAttribute("src", /full-page/);
     }

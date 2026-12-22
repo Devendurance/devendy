@@ -71,7 +71,7 @@ describe("portfolio content selectors", () => {
         expect(liveLink.href).toMatch(/^https:\/\//);
       }
     }
-    expect(getVerifiedLiveLink(projects.find((project) => project.slug === "chog-royale")!)).toBeUndefined();
+    expect(getVerifiedLiveLink(projects.find((project) => project.slug === "chog-royale")!)).toMatchObject({ href: "https://chogroyale.vercel.app/", verification: "verified" });
     expect(getVerifiedLiveLink(projects.find((project) => project.slug === "league-of-sorcerers")!)).toMatchObject({ href: "https://geniusendy.itch.io/league-of-sorcerers", verification: "verified" });
     expect(getVerifiedLiveLink(projects.find((project) => project.slug === "minerva-empire")!)).toMatchObject({ href: "https://opengame.io/@geniusendy/minerva-empire", verification: "verified" });
   });
@@ -161,7 +161,7 @@ describe("portfolio content selectors", () => {
   it("keeps the featured game entries verified", () => {
     const expectations = {
       "league-of-sorcerers": { oneLiner: "An anime-inspired, third-person action RPG built in Unreal Engine 5.8 for the 2026 Epic AI MegaJam.", live: "https://geniusendy.itch.io/league-of-sorcerers" },
-      "chog-royale": { oneLiner: "A real-time card and tower strategy game with battle decks, commanders, and troops, made with Devin for the Loadout.xyz game jam.", live: undefined },
+      "chog-royale": { oneLiner: "A real-time card and tower strategy game with battle decks, commanders, and troops, made with Devin for the Loadout.xyz game jam.", live: "https://chogroyale.vercel.app/" },
       "minerva-empire": { oneLiner: "A kingdom-builder MMO built for the OpenGame jam.", live: "https://opengame.io/@geniusendy/minerva-empire" },
     } as const;
 

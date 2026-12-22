@@ -79,6 +79,7 @@ for (const url of [
   "https://www.usenostos.xyz/",
   "https://geniusendy.itch.io/league-of-sorcerers",
   "https://cmcsignalcity.vercel.app/",
+  "https://chogroyale.vercel.app/",
   "https://opengame.io/@geniusendy/minerva-empire",
 ]) {
   if (!projectSource.includes(url)) violations.push(`missing verified featured project URL: ${url}`);

@@ -82,7 +82,7 @@ export default function Contributions() {
       </EditorialFrame>
       <div className="back-row">
         <Link className="text-link" to="/">
-          Back to the field notes <ArrowUpRight size={15} aria-hidden="true" />
+          Back to the home page <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       </div>
     </div>
