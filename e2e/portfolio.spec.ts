@@ -6,13 +6,13 @@ test("homepage exposes the evidence-led navigation and work CTA", async ({ page 
   await expect(page.getByText("ENDURANCE UDOH", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Endurance Udoh home" })).toBeVisible();
   await expect(page.getByText("CREATIVE ENGINEER / CREATIVE TECHNOLOGIST", { exact: true })).toBeVisible();
-  await expect(page.getByText("The work ranges from payment flows and market interfaces to AI agents, games, and interactive prototypes. Five projects are featured here, with 17 listed projects in the archive. These are project entries, not full case studies.", { exact: true })).toBeVisible();
+  await expect(page.getByText("The work ranges from payment flows and market interfaces to AI agents, games, and interactive prototypes. Five projects are featured here, with 20 listed projects in the archive. These are project entries, not full case studies.", { exact: true })).toBeVisible();
   await expect(page.getByText("The other half is making the path usable for someone else. This archive includes 11 contributions: an upstream TelePi v0.5.0 contribution, guides, reviews, build logs, and games that show what happened when a tool met a real task.", { exact: true })).toBeVisible();
   await expect(page.getByText("AI + CREATIVE APIS", { exact: true })).toBeVisible();
   await expect(page.getByText("GAMES + INTERACTIVE PROTOTYPES", { exact: true })).toBeVisible();
   await expect(page.getByText("DEMO FILMS + BREAKDOWNS", { exact: true })).toBeVisible();
   await expect(page.getByText("AI INFRASTRUCTURE + DEVELOPER TOOLS", { exact: true })).toBeVisible();
-  await expect(page.getByText("17 LISTED PROJECTS / 5 FEATURED", { exact: true })).toBeVisible();
+  await expect(page.getByText("20 LISTED PROJECTS / 5 FEATURED", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Creative work with an engineering spine." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Build the thing. Find the edge. Show the path." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "The build is only half the work." })).toBeVisible();
@@ -56,24 +56,29 @@ test("featured work is a selectable stack with verified live links", async ({ pa
 
   for (const [number, slug, title, href] of [
     ["01", "nostos", "Nostos", "https://www.usenostos.xyz/"],
-    ["02", "omnisrouter", "OmnisRouter", "https://useomnis.vercel.app/"],
+    ["02", "league-of-sorcerers", "League of Sorcerers", "https://geniusendy.itch.io/league-of-sorcerers"],
     ["03", "signalcity", "SignalCity", "https://cmcsignalcity.vercel.app/"],
-    ["04", "providus", "Providus", "https://useprovidus.vercel.app/"],
-    ["05", "metron", "Metron", "https://usemetron.vercel.app/"],
+    ["04", "chog-royale", "CHog Royale", null],
+    ["05", "minerva-empire", "Minerva Empire", "https://opengame.io/@geniusendy/minerva-empire"],
   ] as const) {
     await page.getByRole("tab", { name: `Project ${number}, ${title}` }).click();
     await expect(page.getByRole("tabpanel")).toHaveAttribute("data-project-slug", slug);
     await expect(page.getByRole("tabpanel").getByRole("img")).toBeVisible();
     const projectLink = page.getByRole("tabpanel").getByRole("link", { name: /View project/i });
-    await expect(projectLink).toHaveAttribute("href", href);
-    await expect(projectLink).toHaveAttribute("target", "_blank");
-    await expect(projectLink).toHaveAttribute("rel", "noopener noreferrer");
+    if (href) {
+      await expect(projectLink).toHaveAttribute("href", href);
+      await expect(projectLink).toHaveAttribute("target", "_blank");
+      await expect(projectLink).toHaveAttribute("rel", "noopener noreferrer");
+      await expect(page.getByRole("tabpanel").getByText("Live site verified")).toBeVisible();
+    } else {
+      await expect(projectLink).toHaveCount(0);
+      await expect(page.getByRole("tabpanel").getByText("Live link pending", { exact: true })).toBeVisible();
+      await expect(page.getByRole("tabpanel").getByText("Live link is being verified.", { exact: true })).toBeVisible();
+    }
 
-    const proofUrl = slug === "omnisrouter"
-      ? "https://x.com/geniusendy/status/2067828697135009982?s=20"
-      : slug === "signalcity"
-        ? "https://x.com/geniusendy/status/2079227318409601227?s=20"
-        : undefined;
+    const proofUrl = slug === "signalcity"
+      ? "https://x.com/geniusendy/status/2079227318409601227?s=20"
+      : undefined;
     const ribbon = page.getByRole("tabpanel").getByRole("link", { name: new RegExp(`Hackathon Winner, view proof for ${title}`) });
     await expect(ribbon).toHaveCount(proofUrl ? 1 : 0);
     if (proofUrl) {
@@ -82,7 +87,7 @@ test("featured work is a selectable stack with verified live links", async ({ pa
       await expect(ribbon).toHaveAttribute("rel", "noopener noreferrer");
     }
   }
-  await expect(page.locator(".project-stack-sheet-back-1")).toContainText("Providus");
+  await expect(page.locator(".project-stack-sheet-back-1")).toContainText("CHog Royale");
 });
 
 test("featured work supports keyboard selection and keeps only the active panel actionable", async ({ page }) => {
@@ -90,8 +95,8 @@ test("featured work supports keyboard selection and keeps only the active panel 
   const firstTab = page.getByRole("tab", { name: "Project 01, Nostos" });
   await firstTab.focus();
   await firstTab.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: "Project 02, OmnisRouter" })).toBeFocused();
-  await expect(page.getByRole("tabpanel")).toHaveAttribute("data-project-slug", "omnisrouter");
+  await expect(page.getByRole("tab", { name: "Project 02, League of Sorcerers" })).toBeFocused();
+  await expect(page.getByRole("tabpanel")).toHaveAttribute("data-project-slug", "league-of-sorcerers");
   await expect(page.getByRole("tabpanel").getByRole("link", { name: /View project/i })).toHaveCount(1);
   await expect(page.locator(".project-stack-sheet-back a")).toHaveCount(0);
 });
@@ -118,12 +123,12 @@ test("featured work remains readable at 200 percent zoom", async ({ page }) => {
 test("archive presents verified screenshots and truthful pending states", async ({ page }) => {
   await page.goto("/work");
   await expect(page.getByRole("heading", { name: "Products, websites & hackathon builds" })).toBeVisible();
-  const allTitles = ["Nostos", "OmnisRouter", "SignalCity", "Providus", "Metron", "JanusLabs", "Vawch", "Solyn", "Pluvio", "TERRAVEIN", "Steady", "Anghkooey", "Reflex", "FullRoar", "Vindex", "Arete", "Sigillum"];
+  const allTitles = ["Nostos", "League of Sorcerers", "SignalCity", "CHog Royale", "Minerva Empire", "OmnisRouter", "Providus", "Metron", "JanusLabs", "Vawch", "Solyn", "Pluvio", "TERRAVEIN", "Steady", "Anghkooey", "Reflex", "FullRoar", "Vindex", "Arete", "Sigillum"];
   for (const title of allTitles) await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
-  await expect(page.locator(".project-showcase-card")).toHaveCount(17);
-  await expect(page.locator(".project-gallery-frame img")).toHaveCount(16);
+  await expect(page.locator(".project-showcase-card")).toHaveCount(20);
+  await expect(page.locator(".project-gallery-frame img")).toHaveCount(19);
   await expect(page.locator(".project-gallery-fallback")).toHaveCount(1);
-  await expect(page.getByRole("link", { name: /View live project/i })).toHaveCount(15);
+  await expect(page.getByRole("link", { name: /View live project/i })).toHaveCount(17);
   await expect(page.getByRole("link", { name: /Hackathon Winner, view proof for/i })).toHaveCount(2);
   for (const [slug, href] of [
     ["omnisrouter", "https://x.com/geniusendy/status/2067828697135009982?s=20"],
@@ -139,13 +144,15 @@ test("archive presents verified screenshots and truthful pending states", async 
     await ribbon.focus();
     await expect(ribbon.locator(".project-award-ribbon-proof")).toHaveCSS("opacity", "1");
   }
-  for (const slug of ["nostos", "providus", "metron", "januslabs", "vawch", "solyn", "pluvio", "terravein", "steady", "anghkooey", "reflex", "fullroar", "vindex", "arete", "sigillum"]) {
+  for (const slug of ["nostos", "league-of-sorcerers", "chog-royale", "minerva-empire", "providus", "metron", "januslabs", "vawch", "solyn", "pluvio", "terravein", "steady", "anghkooey", "reflex", "fullroar", "vindex", "arete", "sigillum"]) {
     await expect(page.locator(`[data-project-slug="${slug}"]`).getByRole("link", { name: /Hackathon Winner, view proof for/i })).toHaveCount(0);
   }
   for (const [slug, href] of [
     ["nostos", "https://www.usenostos.xyz/"],
-    ["omnisrouter", "https://useomnis.vercel.app/"],
+    ["league-of-sorcerers", "https://geniusendy.itch.io/league-of-sorcerers"],
     ["signalcity", "https://cmcsignalcity.vercel.app/"],
+    ["minerva-empire", "https://opengame.io/@geniusendy/minerva-empire"],
+    ["omnisrouter", "https://useomnis.vercel.app/"],
     ["providus", "https://useprovidus.vercel.app/"],
     ["metron", "https://usemetron.vercel.app/"],
     ["januslabs", "https://januslabs.vercel.app/"],
@@ -174,6 +181,9 @@ test("archive presents verified screenshots and truthful pending states", async 
   const fullroar = page.locator('[data-project-slug="fullroar"]');
   await expect(fullroar.getByRole("img")).toBeVisible();
   await expect(fullroar.getByRole("link", { name: /View live project/i })).toHaveCount(0);
+  const chog = page.locator('[data-project-slug="chog-royale"]');
+  await expect(chog.getByRole("img")).toBeVisible();
+  await expect(chog.getByRole("link", { name: /View live project/i })).toHaveCount(0);
   const desktopColumns = await page.locator(".archive-grid").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
   expect(desktopColumns).toBe(2);
 });
@@ -205,24 +215,48 @@ test("winner ribbons keep a usable target across archive breakpoints", async ({ 
 
 test("verified archive screenshots open a scrollable, focus-restoring preview", async ({ page }) => {
   await page.goto("/work");
-  const cardsWithVisuals = ["nostos", "omnisrouter", "signalcity", "providus", "metron", "januslabs", "vawch", "solyn", "pluvio", "terravein", "steady", "anghkooey", "reflex", "fullroar", "vindex", "sigillum"];
-  await expect(page.locator(".project-gallery-trigger")).toHaveCount(16);
-  for (const slug of cardsWithVisuals) {
+  const cardsWithVisuals: [string, string][] = [
+    ["nostos", "Nostos"],
+    ["league-of-sorcerers", "League of Sorcerers"],
+    ["signalcity", "SignalCity"],
+    ["chog-royale", "CHog Royale"],
+    ["minerva-empire", "Minerva Empire"],
+    ["omnisrouter", "OmnisRouter"],
+    ["providus", "Providus"],
+    ["metron", "Metron"],
+    ["januslabs", "JanusLabs"],
+    ["vawch", "Vawch"],
+    ["solyn", "Solyn"],
+    ["pluvio", "Pluvio"],
+    ["terravein", "TERRAVEIN"],
+    ["steady", "Steady"],
+    ["anghkooey", "Anghkooey"],
+    ["reflex", "Reflex"],
+    ["fullroar", "FullRoar"],
+    ["vindex", "Vindex"],
+    ["sigillum", "Sigillum"],
+  ];
+  await expect(page.locator(".project-gallery-trigger")).toHaveCount(19);
+  for (const [slug, title] of cardsWithVisuals) {
     const card = page.locator(`[data-project-slug="${slug}"]`);
-    const trigger = card.getByRole("button", { name: `Open ${slug === "omnisrouter" ? "OmnisRouter" : slug.charAt(0).toUpperCase() + slug.slice(1)} screenshot preview` });
+    const trigger = card.getByRole("button", { name: `Open ${title} screenshot preview` });
     await expect(card.getByRole("img")).not.toHaveAttribute("src", /full-page/);
     await trigger.click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("heading", { name: new RegExp(slug === "omnisrouter" ? "OmnisRouter" : slug, "i") })).toBeVisible();
-    await expect(dialog.getByRole("region", { name: new RegExp(`${slug === "omnisrouter" ? "OmnisRouter" : slug} full page screenshot`, "i") })).toBeVisible();
-    const close = dialog.getByRole("button", { name: new RegExp(`Close ${slug === "omnisrouter" ? "OmnisRouter" : slug}`, "i") });
+    await expect(dialog.getByRole("heading", { name: new RegExp(title, "i") })).toBeVisible();
+    await expect(dialog.getByRole("region", { name: new RegExp(`${title} full page screenshot`, "i") })).toBeVisible();
+    const close = dialog.getByRole("button", { name: new RegExp(`Close ${title}`, "i") });
     const closeBox = await close.boundingBox();
     expect(closeBox?.width).toBeGreaterThanOrEqual(44);
     expect(closeBox?.height).toBeGreaterThanOrEqual(44);
     if (slug === "fullroar") {
       await expect(dialog.getByRole("link", { name: /view live project/i })).toHaveCount(0);
       await expect(dialog.getByRole("img")).toHaveAttribute("src", /fullroar-home/);
+    } else if (slug === "chog-royale") {
+      await expect(dialog.getByRole("link", { name: /view live project/i })).toHaveCount(0);
+      await expect(dialog.getByRole("img")).toHaveAttribute("src", /chog-royale-card/);
+      await expect(dialog.getByText("Live destination is still being verified.")).toBeVisible();
     } else {
       await expect(dialog.getByRole("img")).toHaveAttribute("src", /full-page/);
     }

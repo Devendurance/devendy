@@ -17,10 +17,10 @@ describe("FeaturedProjectStack", () => {
   it("brings a selected project forward and moves the prior sheet underneath", () => {
     render(<FeaturedProjectStack projects={getFeaturedProjects()} />);
 
-    fireEvent.click(screen.getByRole("tab", { name: "Project 02, OmnisRouter" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Project 02, League of Sorcerers" }));
 
-    expect(screen.getByRole("tabpanel")).toHaveAttribute("data-project-slug", "omnisrouter");
-    expect(screen.getByRole("tab", { name: "Project 02, OmnisRouter" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("data-project-slug", "league-of-sorcerers");
+    expect(screen.getByRole("tab", { name: "Project 02, League of Sorcerers" })).toHaveAttribute("aria-selected", "true");
     expect(document.querySelector(".project-stack-sheet-back-1")?.textContent).toContain("Nostos");
   });
 
@@ -29,10 +29,10 @@ describe("FeaturedProjectStack", () => {
     const firstTab = screen.getByRole("tab", { name: "Project 01, Nostos" });
 
     fireEvent.keyDown(firstTab, { key: "ArrowRight" });
-    expect(screen.getByRole("tab", { name: "Project 02, OmnisRouter" })).toHaveAttribute("aria-selected", "true");
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Project 02, OmnisRouter" }), { key: "End" });
-    expect(screen.getByRole("tab", { name: "Project 05, Metron" })).toHaveAttribute("aria-selected", "true");
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Project 05, Metron" }), { key: "Home" });
+    expect(screen.getByRole("tab", { name: "Project 02, League of Sorcerers" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Project 02, League of Sorcerers" }), { key: "End" });
+    expect(screen.getByRole("tab", { name: "Project 05, Minerva Empire" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Project 05, Minerva Empire" }), { key: "Home" });
     expect(screen.getByRole("tab", { name: "Project 01, Nostos" })).toHaveAttribute("aria-selected", "true");
   });
 
@@ -50,13 +50,14 @@ describe("FeaturedProjectStack", () => {
     render(<FeaturedProjectStack projects={getFeaturedProjects()} />);
 
     expect(screen.queryByRole("link", { name: /Hackathon Winner, view proof/i })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Project 02, OmnisRouter" }));
-    expect(screen.getByRole("link", { name: "Hackathon Winner, view proof for OmnisRouter" })).toHaveAttribute("href", "https://x.com/geniusendy/status/2067828697135009982?s=20");
-    expect(document.querySelectorAll(".project-stack-sheet-back a")).toHaveLength(0);
-
     fireEvent.click(screen.getByRole("tab", { name: "Project 03, SignalCity" }));
     expect(screen.getByRole("link", { name: "Hackathon Winner, view proof for SignalCity" })).toHaveAttribute("href", "https://x.com/geniusendy/status/2079227318409601227?s=20");
-    fireEvent.click(screen.getByRole("tab", { name: "Project 04, Providus" }));
+    expect(document.querySelectorAll(".project-stack-sheet-back a")).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Project 04, CHog Royale" }));
     expect(screen.queryByRole("link", { name: /Hackathon Winner, view proof/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /View project/i })).not.toBeInTheDocument();
+    expect(screen.getByText("Live link pending")).toBeInTheDocument();
+    expect(screen.getByText("Live link is being verified.")).toBeInTheDocument();
   });
 });

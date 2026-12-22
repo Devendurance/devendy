@@ -110,7 +110,7 @@ export function FeaturedProjectStack({ projects }: FeaturedProjectStackProps) {
         >
           <div className="project-stack-panel-meta">
             <span className="annotation">PROJECT {projectNumber(projects, activeProject.slug)} / SELECTED WORK</span>
-            <span className="status-stamp"><span className="status-dot" aria-hidden="true" /> Live site verified</span>
+            {liveLink ? <span className="status-stamp"><span className="status-dot" aria-hidden="true" /> Live site verified</span> : <span className="annotation">Live link pending</span>}
           </div>
           <div className="project-stack-panel-body">
             <div className="project-stack-copy">

@@ -15,6 +15,9 @@ import terraveinHome from "@/assets/projects/terravein-home.png";
 import steadyHome from "@/assets/projects/steady-home.png";
 import anghkooeyHome from "@/assets/projects/anghkooey-home.png";
 import reflexHome from "@/assets/projects/reflex-home.png";
+import sorcerersCard from "@/assets/contributions/league-of-sorcerers-card.webp";
+import chogCard from "@/assets/contributions/chog-royale-card.webp";
+import minervaCard from "@/assets/contributions/minerva-empire-card.webp";
 import nostosFullPage from "@/assets/projects/previews/nostos-full-page.webp";
 import omnisRouterFullPage from "@/assets/projects/previews/omnis-router-full-page.webp";
 import signalCityFullPage from "@/assets/projects/previews/signal-city-full-page.webp";
@@ -30,6 +33,8 @@ import terraveinFullPage from "@/assets/projects/previews/terravein-full-page.we
 import steadyFullPage from "@/assets/projects/previews/steady-full-page.webp";
 import anghkooeyFullPage from "@/assets/projects/previews/anghkooey-full-page.webp";
 import reflexFullPage from "@/assets/projects/previews/reflex-full-page.webp";
+import sorcerersFullPage from "@/assets/contributions/previews/league-of-sorcerers-full-page.webp";
+import minervaFullPage from "@/assets/contributions/previews/minerva-empire-full-page.webp";
 
 type ProjectSeed = {
   title?: string;
@@ -104,18 +109,17 @@ export const projects: Project[] = [
     liveUrl: "https://www.usenostos.xyz/",
     fullPage: { image: nostosFullPage, alt: "Full-page capture of the Nostos website showing vault, redemption, and settlement interface sections.", width: 1440, height: 5500 },
   }),
-  listed("OmnisRouter", true, 2, {
-    title: "OmnisRouter",
+  listed("League of Sorcerers", true, 2, {
+    title: "League of Sorcerers",
     featured: true,
     featuredOrder: 2,
-    oneLiner: "Cross-chain payments that feel like payments.",
-    image: omnisRouterHome,
-    imageAlt: "OmnisRouter website homepage showing a cross-chain payment interface and live transfer status.",
-    width: 1901,
-    height: 981,
-    liveUrl: "https://useomnis.vercel.app/",
-    awards: [{ kind: "hackathon-winner", label: "Hackathon Winner", proofUrl: "https://x.com/geniusendy/status/2067828697135009982?s=20", verification: "verified" }],
-    fullPage: { image: omnisRouterFullPage, alt: "Full-page capture of the OmnisRouter website showing cross-chain payment flow and transfer status sections.", width: 1440, height: 4474 },
+    oneLiner: "An anime-inspired, third-person action RPG built in Unreal Engine 5.8 for the 2026 Epic AI MegaJam.",
+    image: sorcerersCard,
+    imageAlt: "League of Sorcerers itch.io page showing the game description, feature list and trailer.",
+    width: 1280,
+    height: 800,
+    liveUrl: "https://geniusendy.itch.io/league-of-sorcerers",
+    fullPage: { image: sorcerersFullPage, alt: "Full-page capture of the League of Sorcerers itch.io page with the 2026 Epic AI MegaJam banner, description and gameplay screenshots.", width: 1280, height: 2860 },
   }),
   listed("SignalCity", true, 3, {
     title: "SignalCity",
@@ -130,25 +134,54 @@ export const projects: Project[] = [
     awards: [{ kind: "hackathon-winner", label: "Hackathon Winner", proofUrl: "https://x.com/geniusendy/status/2079227318409601227?s=20", verification: "verified" }],
     fullPage: { image: signalCityFullPage, alt: "Full-page capture of the SignalCity website showing a crypto market visualization and market panels.", width: 1440, height: 900 },
   }),
-  listed("Providus", true, 4, {
-    title: "Providus",
+  listed("CHog Royale", true, 4, {
+    title: "CHog Royale",
     featured: true,
     featuredOrder: 4,
+    oneLiner: "A real-time card and tower strategy game with battle decks, commanders, and troops, made with Devin for the Loadout.xyz game jam.",
+    image: chogCard,
+    imageAlt: "CHog Royale trailer frame showing the card and tower strategy game battlefield.",
+    width: 1600,
+    height: 900,
+  }),
+  listed("Minerva Empire", true, 5, {
+    title: "Minerva Empire",
+    featured: true,
+    featuredOrder: 5,
+    oneLiner: "A kingdom-builder MMO built for the OpenGame jam.",
+    image: minervaCard,
+    imageAlt: "Minerva Empire OpenGame page showing the kingdom builder key art and play button.",
+    width: 1280,
+    height: 800,
+    liveUrl: "https://opengame.io/@geniusendy/minerva-empire",
+    fullPage: { image: minervaFullPage, alt: "Full-page capture of the Minerva Empire OpenGame page with the playable build, version notes and game details.", width: 1280, height: 1903 },
+  }),
+  listed("OmnisRouter", false, undefined, {
+    title: "OmnisRouter",
+    oneLiner: "Cross-chain payments that feel like payments.",
+    image: omnisRouterHome,
+    archiveAlt: "OmnisRouter website homepage showing a cross-chain payment interface and live transfer status.",
+    width: 1901,
+    height: 981,
+    liveUrl: "https://useomnis.vercel.app/",
+    awards: [{ kind: "hackathon-winner", label: "Hackathon Winner", proofUrl: "https://x.com/geniusendy/status/2067828697135009982?s=20", verification: "verified" }],
+    fullPage: { image: omnisRouterFullPage, alt: "Full-page capture of the OmnisRouter website showing cross-chain payment flow and transfer status sections.", width: 1440, height: 4474 },
+  }),
+  listed("Providus", false, undefined, {
+    title: "Providus",
     oneLiner: "Know what arrives before you pay.",
     image: providusHome,
-    imageAlt: "Providus website homepage showing a route comparison flow and expected money outcome panel.",
+    archiveAlt: "Providus website homepage showing a route comparison flow and expected money outcome panel.",
     width: 1905,
     height: 979,
     liveUrl: "https://useprovidus.vercel.app/",
     fullPage: { image: providusFullPage, alt: "Full-page capture of the Providus website showing route intelligence and expected money outcome sections.", width: 1440, height: 2565 },
   }),
-  listed("Metron", true, 5, {
+  listed("Metron", false, undefined, {
     title: "Metron",
-    featured: true,
-    featuredOrder: 5,
     oneLiner: "Turn API calls into paid work.",
     image: metronHome,
-    imageAlt: "Metron website homepage showing pay-per-request API infrastructure and creator and agent navigation.",
+    archiveAlt: "Metron website homepage showing pay-per-request API infrastructure and creator and agent navigation.",
     width: 1901,
     height: 978,
     liveUrl: "https://usemetron.vercel.app/",

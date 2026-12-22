@@ -17,53 +17,76 @@ files.push(path.join(root, "index.html"));
 const projectSourcePath = path.join(sourceRoot, "content", "projects.ts");
 const projectSource = fs.existsSync(projectSourcePath) ? fs.readFileSync(projectSourcePath, "utf8") : "";
 const featuredProjectAssets = [
-  "nostos-home.png",
-  "omnis-router-home.png",
-  "signal-city-home.png",
-  "providus-home.png",
-  "metron-home.png",
+  "projects/nostos-home.png",
+  "contributions/league-of-sorcerers-card.webp",
+  "projects/signal-city-home.png",
+  "contributions/chog-royale-card.webp",
+  "contributions/minerva-empire-card.webp",
 ];
-const archiveProjectAssets = ["fullroar-home.png", "vindex-home.png", "sigillum-home.png", "januslabs-home.png", "vawch-home.png", "solyn-home.png", "pluvio-home.png", "terravein-home.png", "steady-home.png", "anghkooey-home.png", "reflex-home.png"];
+const archiveProjectAssets = [
+  "projects/omnis-router-home.png",
+  "projects/providus-home.png",
+  "projects/metron-home.png",
+  "projects/fullroar-home.png",
+  "projects/vindex-home.png",
+  "projects/sigillum-home.png",
+  "projects/januslabs-home.png",
+  "projects/vawch-home.png",
+  "projects/solyn-home.png",
+  "projects/pluvio-home.png",
+  "projects/terravein-home.png",
+  "projects/steady-home.png",
+  "projects/anghkooey-home.png",
+  "projects/reflex-home.png",
+];
 const fullPageProjectAssets = [
-  "previews/nostos-full-page.webp",
-  "previews/omnis-router-full-page.webp",
-  "previews/signal-city-full-page.webp",
-  "previews/providus-full-page.webp",
-  "previews/metron-full-page.webp",
-  "previews/vindex-full-page.webp",
-  "previews/sigillum-full-page.webp",
-  "previews/januslabs-full-page.webp",
-  "previews/vawch-full-page.webp",
-  "previews/solyn-full-page.webp",
-  "previews/pluvio-full-page.webp",
-  "previews/terravein-full-page.webp",
-  "previews/steady-full-page.webp",
-  "previews/anghkooey-full-page.webp",
-  "previews/reflex-full-page.webp",
+  "projects/previews/nostos-full-page.webp",
+  "projects/previews/omnis-router-full-page.webp",
+  "projects/previews/signal-city-full-page.webp",
+  "projects/previews/providus-full-page.webp",
+  "projects/previews/metron-full-page.webp",
+  "projects/previews/vindex-full-page.webp",
+  "projects/previews/sigillum-full-page.webp",
+  "projects/previews/januslabs-full-page.webp",
+  "projects/previews/vawch-full-page.webp",
+  "projects/previews/solyn-full-page.webp",
+  "projects/previews/pluvio-full-page.webp",
+  "projects/previews/terravein-full-page.webp",
+  "projects/previews/steady-full-page.webp",
+  "projects/previews/anghkooey-full-page.webp",
+  "projects/previews/reflex-full-page.webp",
+  "contributions/previews/league-of-sorcerers-full-page.webp",
+  "contributions/previews/minerva-empire-full-page.webp",
 ];
 for (const asset of featuredProjectAssets) {
-  if (!fs.existsSync(path.join(sourceRoot, "assets", "projects", asset))) violations.push(`missing featured project asset: ${asset}`);
+  if (!fs.existsSync(path.join(sourceRoot, "assets", asset))) violations.push(`missing featured project asset: ${asset}`);
 }
 for (const asset of archiveProjectAssets) {
-  if (!fs.existsSync(path.join(sourceRoot, "assets", "projects", asset))) violations.push(`missing archive project asset: ${asset}`);
+  if (!fs.existsSync(path.join(sourceRoot, "assets", asset))) violations.push(`missing archive project asset: ${asset}`);
 }
 for (const asset of fullPageProjectAssets) {
-  if (!fs.existsSync(path.join(sourceRoot, "assets", "projects", asset))) violations.push(`missing full-page project asset: ${asset}`);
+  if (!fs.existsSync(path.join(sourceRoot, "assets", asset))) violations.push(`missing full-page project asset: ${asset}`);
 }
 for (const match of projectSource.matchAll(/from\s+\"@\/assets\/projects\/([^\"]+)\"/g)) {
   const asset = match[1];
   if (!fs.existsSync(path.join(sourceRoot, "assets", "projects", asset))) violations.push(`missing project visual asset: ${asset}`);
 }
+for (const match of projectSource.matchAll(/from\s+\"@\/assets\/contributions\/([^\"]+)\"/g)) {
+  const asset = match[1];
+  if (!fs.existsSync(path.join(sourceRoot, "assets", "contributions", asset))) violations.push(`missing project contribution asset: ${asset}`);
+}
 for (const url of [
   "https://www.usenostos.xyz/",
-  "https://useomnis.vercel.app/",
+  "https://geniusendy.itch.io/league-of-sorcerers",
   "https://cmcsignalcity.vercel.app/",
-  "https://useprovidus.vercel.app/",
-  "https://usemetron.vercel.app/",
+  "https://opengame.io/@geniusendy/minerva-empire",
 ]) {
   if (!projectSource.includes(url)) violations.push(`missing verified featured project URL: ${url}`);
 }
 for (const url of [
+  "https://useomnis.vercel.app/",
+  "https://useprovidus.vercel.app/",
+  "https://usemetron.vercel.app/",
   "https://usevindex.vercel.app/",
   "https://usesigillum.vercel.app/",
 ]) {
@@ -85,14 +108,14 @@ for (const [, label, proofUrl, verification] of awardRecords) {
 }
 if ((projectSource.match(/imageAlt:\s*\"/g) ?? []).length !== 5) violations.push("featured project screenshots must have five alt text records");
 if ((projectSource.match(/imageAlt:\s*\"\"/g) ?? []).length > 0) violations.push("featured project screenshots must have non-empty alt text");
-if ((projectSource.match(/archiveAlt:\s*\"/g) ?? []).length !== 11) violations.push("archive project screenshots must have eleven alt text records");
+if ((projectSource.match(/archiveAlt:\s*\"/g) ?? []).length !== 14) violations.push("archive project screenshots must have fourteen alt text records");
 if ((projectSource.match(/archiveAlt:\s*\"\"/g) ?? []).length > 0) violations.push("archive project screenshots must have non-empty alt text");
 if (!/verification:\s*"verified"/.test(projectSource)) violations.push("project visuals must carry verified status");
 if (!projectSource.includes('kind: "live", verification: "verified"')) violations.push("featured live links must carry verified status");
 if (projectSource.match(/kind:\s*\"live\",\s*verification:\s*\"(?!verified)/g)) violations.push("featured live links cannot be unverified");
 if (/archiveVisuals\s*:/.test(projectSource) && !/archiveVisuals\s*:[\s\S]*?verification:\s*\"verified\"/.test(projectSource)) violations.push("archive project visuals must carry verified status");
 if (/archiveVisuals\s*:[\s\S]*?alt:\s*\"\"/.test(projectSource)) violations.push("archive project visuals must have non-empty alt text");
-if ((projectSource.match(/fullPage:\s*\{\s*image:/g) ?? []).length !== 15) violations.push("fifteen linked projects must have one full-page preview asset");
+if ((projectSource.match(/fullPage:\s*\{\s*image:/g) ?? []).length !== 17) violations.push("seventeen linked projects must have one full-page preview asset");
 if (/fullPage:\s*\{[\s\S]*?alt:\s*\"\"/.test(projectSource)) violations.push("full-page project visuals must have non-empty alt text");
 if (/fullPage:\s*\{[\s\S]*?(?:width|height):\s*(?:0|-\d)/.test(projectSource)) violations.push("full-page project visuals must have positive dimensions");
 if (!/fullPage:[\s\S]*?verification:\s*\"verified\"/.test(projectSource)) violations.push("full-page project visuals must carry verified status");

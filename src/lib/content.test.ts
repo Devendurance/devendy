@@ -18,11 +18,14 @@ import {
 } from "@/lib/content";
 
 describe("portfolio content selectors", () => {
-  it("seeds the seventeen confirmed projects and excludes Tekmer", () => {
+  it("seeds the twenty confirmed projects and excludes Tekmer", () => {
     expect(projects.map((project) => project.title)).toEqual([
       "Nostos",
-      "OmnisRouter",
+      "League of Sorcerers",
       "SignalCity",
+      "CHog Royale",
+      "Minerva Empire",
+      "OmnisRouter",
       "Providus",
       "Metron",
       "JanusLabs",
@@ -44,10 +47,10 @@ describe("portfolio content selectors", () => {
   it("returns the five editorially featured projects in order", () => {
     expect(getFeaturedProjects().map((project) => project.title)).toEqual([
       "Nostos",
-      "OmnisRouter",
+      "League of Sorcerers",
       "SignalCity",
-      "Providus",
-      "Metron",
+      "CHog Royale",
+      "Minerva Empire",
     ]);
   });
 
@@ -62,9 +65,15 @@ describe("portfolio content selectors", () => {
     for (const project of getFeaturedProjects()) {
       expect(project.featuredVisual?.verification).toBe("verified");
       expect(project.verification.fields?.oneLiner).toBe("verified");
-      expect(getVerifiedLiveLink(project)?.verification).toBe("verified");
-      expect(getVerifiedLiveLink(project)?.href).toMatch(/^https:\/\//);
+      const liveLink = getVerifiedLiveLink(project);
+      if (liveLink) {
+        expect(liveLink.verification).toBe("verified");
+        expect(liveLink.href).toMatch(/^https:\/\//);
+      }
     }
+    expect(getVerifiedLiveLink(projects.find((project) => project.slug === "chog-royale")!)).toBeUndefined();
+    expect(getVerifiedLiveLink(projects.find((project) => project.slug === "league-of-sorcerers")!)).toMatchObject({ href: "https://geniusendy.itch.io/league-of-sorcerers", verification: "verified" });
+    expect(getVerifiedLiveLink(projects.find((project) => project.slug === "minerva-empire")!)).toMatchObject({ href: "https://opengame.io/@geniusendy/minerva-empire", verification: "verified" });
   });
 
   it("exposes only verified hackathon winner proof links", () => {
@@ -147,6 +156,27 @@ describe("portfolio content selectors", () => {
       href: "https://usesigillum.vercel.app/",
       verification: "verified",
     });
+  });
+
+  it("keeps the featured game entries verified", () => {
+    const expectations = {
+      "league-of-sorcerers": { oneLiner: "An anime-inspired, third-person action RPG built in Unreal Engine 5.8 for the 2026 Epic AI MegaJam.", live: "https://geniusendy.itch.io/league-of-sorcerers" },
+      "chog-royale": { oneLiner: "A real-time card and tower strategy game with battle decks, commanders, and troops, made with Devin for the Loadout.xyz game jam.", live: undefined },
+      "minerva-empire": { oneLiner: "A kingdom-builder MMO built for the OpenGame jam.", live: "https://opengame.io/@geniusendy/minerva-empire" },
+    } as const;
+
+    for (const [slug, expected] of Object.entries(expectations)) {
+      const project = projects.find((item) => item.slug === slug)!;
+      expect(project.featured).toBe(true);
+      expect(project.oneLiner).toBe(expected.oneLiner);
+      expect(project.verification.fields?.oneLiner).toBe("verified");
+      expect(project.featuredVisual?.verification).toBe("verified");
+      expect(project.featuredVisual?.alt.length).toBeGreaterThan(0);
+      expect(getVerifiedLiveLink(project)?.href).toBe(expected.live);
+      const visuals = getArchiveVisuals(project);
+      expect(visuals).toHaveLength(1);
+      expect(visuals[0].fullPage?.verification === "verified").toBe(slug !== "chog-royale");
+    }
   });
 
   it("keeps Arete truthful until an approved visual is available", () => {
