@@ -12,6 +12,7 @@ const contributionTypeLabels = {
   review: "REVIEW",
   "build-log": "BUILD LOG",
   game: "GAME",
+  oss: "OPEN SOURCE",
 } as const;
 
 export default function Index() {
