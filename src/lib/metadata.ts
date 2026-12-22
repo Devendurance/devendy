@@ -27,7 +27,9 @@ export const getRouteMeta = (path: string) => {
     ? project
       ? `${project.title} | Endurance Udoh (Endy)`
       : "Work | Endurance Udoh (Endy)"
-    : routeTitles[path] ?? "Field note | Endy";
+    : path === "/404"
+      ? "Page not found | Endurance Udoh (Endy)"
+      : routeTitles[path] ?? "Field note | Endy";
   const description = isProjectRoute
     ? project?.oneLiner
       ? `${project.oneLiner} A project by Endurance Udoh (Endy), creative engineer.`
@@ -44,6 +46,7 @@ export const getRouteMeta = (path: string) => {
     imageHeight: 630,
     type: path === "/" || path === "/about" ? "profile" : "website",
     siteName: siteMeta.shortName,
+    robots: path === "/404" ? "noindex, follow" : "index, follow",
   };
 };
 
@@ -161,7 +164,7 @@ export const buildSeoHead = (path: string) => {
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
     `<link rel="canonical" href="${canonical}" />`,
-    `<meta name="robots" content="index, follow" />`,
+    `<meta name="robots" content="${meta.robots}" />`,
     `<meta property="og:type" content="${meta.type}" />`,
     `<meta property="og:site_name" content="${escapeHeadText(meta.siteName)}" />`,
     `<meta property="og:title" content="${title}" />`,

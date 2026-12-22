@@ -12,6 +12,9 @@ describe("route metadata", () => {
     expect(getRouteMeta("/").canonical).toBe("https://www.devendy.xyz/");
     expect(getRouteMeta("/").image).toBe("https://www.devendy.xyz/og-cover.png");
     expect(getRouteMeta("/contact").description).toBe("Send Endy a note about AI media, creative APIs, agents, developer tools, or a collaboration worth building.");
+    expect(getRouteMeta("/").robots).toBe("index, follow");
+    expect(getRouteMeta("/404").robots).toBe("noindex, follow");
+    expect(getRouteMeta("/404").title).toBe("Page not found | Endurance Udoh (Endy)");
   });
 
   it("builds a structured data graph that links the person to the site and pages", () => {

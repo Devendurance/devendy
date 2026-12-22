@@ -18,7 +18,7 @@ export default function RouteMeta() {
     };
 
     setMeta('meta[name="description"]', "name", "description", meta.description);
-    setMeta('meta[name="robots"]', "name", "robots", "index, follow");
+    setMeta('meta[name="robots"]', "name", "robots", meta.robots);
     const canonical = ensure('link[rel="canonical"]', () => {
       const node = document.createElement("link");
       node.setAttribute("rel", "canonical");
