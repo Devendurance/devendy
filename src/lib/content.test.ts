@@ -18,13 +18,21 @@ import {
 } from "@/lib/content";
 
 describe("portfolio content selectors", () => {
-  it("seeds the nine confirmed projects and excludes Tekmer", () => {
+  it("seeds the seventeen confirmed projects and excludes Tekmer", () => {
     expect(projects.map((project) => project.title)).toEqual([
       "Nostos",
       "OmnisRouter",
       "SignalCity",
       "Providus",
       "Metron",
+      "JanusLabs",
+      "Vawch",
+      "Solyn",
+      "Pluvio",
+      "TERRAVEIN",
+      "Steady",
+      "Anghkooey",
+      "Reflex",
       "FullRoar",
       "Vindex",
       "Arete",

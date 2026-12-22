@@ -92,11 +92,12 @@ test("featured work remains readable at 200 percent zoom", async ({ page }) => {
 test("archive presents verified screenshots and truthful pending states", async ({ page }) => {
   await page.goto("/work");
   await expect(page.getByRole("heading", { name: "Products, websites & hackathon builds" })).toBeVisible();
-  for (const title of ["Nostos", "OmnisRouter", "SignalCity", "Providus", "Metron", "FullRoar", "Vindex", "Arete", "Sigillum"]) await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
-  await expect(page.locator(".project-showcase-card")).toHaveCount(9);
-  await expect(page.locator(".project-gallery-frame img")).toHaveCount(8);
+  const allTitles = ["Nostos", "OmnisRouter", "SignalCity", "Providus", "Metron", "JanusLabs", "Vawch", "Solyn", "Pluvio", "TERRAVEIN", "Steady", "Anghkooey", "Reflex", "FullRoar", "Vindex", "Arete", "Sigillum"];
+  for (const title of allTitles) await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  await expect(page.locator(".project-showcase-card")).toHaveCount(17);
+  await expect(page.locator(".project-gallery-frame img")).toHaveCount(16);
   await expect(page.locator(".project-gallery-fallback")).toHaveCount(1);
-  await expect(page.getByRole("link", { name: /View live project/i })).toHaveCount(7);
+  await expect(page.getByRole("link", { name: /View live project/i })).toHaveCount(15);
   await expect(page.getByRole("link", { name: /Hackathon Winner, view proof for/i })).toHaveCount(2);
   for (const [slug, href] of [
     ["omnisrouter", "https://x.com/geniusendy/status/2067828697135009982?s=20"],
@@ -112,7 +113,7 @@ test("archive presents verified screenshots and truthful pending states", async 
     await ribbon.focus();
     await expect(ribbon.locator(".project-award-ribbon-proof")).toHaveCSS("opacity", "1");
   }
-  for (const slug of ["nostos", "providus", "metron", "fullroar", "vindex", "arete", "sigillum"]) {
+  for (const slug of ["nostos", "providus", "metron", "januslabs", "vawch", "solyn", "pluvio", "terravein", "steady", "anghkooey", "reflex", "fullroar", "vindex", "arete", "sigillum"]) {
     await expect(page.locator(`[data-project-slug="${slug}"]`).getByRole("link", { name: /Hackathon Winner, view proof for/i })).toHaveCount(0);
   }
   for (const [slug, href] of [
@@ -121,6 +122,14 @@ test("archive presents verified screenshots and truthful pending states", async 
     ["signalcity", "https://cmcsignalcity.vercel.app/"],
     ["providus", "https://useprovidus.vercel.app/"],
     ["metron", "https://usemetron.vercel.app/"],
+    ["januslabs", "https://januslabs.vercel.app/"],
+    ["vawch", "https://tryvawch.vercel.app/"],
+    ["solyn", "https://trysolyn.vercel.app/"],
+    ["pluvio", "https://usepluvio.vercel.app/"],
+    ["terravein", "https://devendurance.github.io/terra-vein/"],
+    ["steady", "https://devendurance.github.io/steady/"],
+    ["anghkooey", "https://anghkooey.vercel.app/"],
+    ["reflex", "https://tryreflex.vercel.app/"],
     ["vindex", "https://usevindex.vercel.app/"],
     ["sigillum", "https://usesigillum.vercel.app/"],
   ] as const) {
@@ -170,8 +179,8 @@ test("winner ribbons keep a usable target across archive breakpoints", async ({ 
 
 test("verified archive screenshots open a scrollable, focus-restoring preview", async ({ page }) => {
   await page.goto("/work");
-  const cardsWithVisuals = ["nostos", "omnisrouter", "signalcity", "providus", "metron", "fullroar", "vindex", "sigillum"];
-  await expect(page.locator(".project-gallery-trigger")).toHaveCount(8);
+  const cardsWithVisuals = ["nostos", "omnisrouter", "signalcity", "providus", "metron", "januslabs", "vawch", "solyn", "pluvio", "terravein", "steady", "anghkooey", "reflex", "fullroar", "vindex", "sigillum"];
+  await expect(page.locator(".project-gallery-trigger")).toHaveCount(16);
   for (const slug of cardsWithVisuals) {
     const card = page.locator(`[data-project-slug="${slug}"]`);
     const trigger = card.getByRole("button", { name: `Open ${slug === "omnisrouter" ? "OmnisRouter" : slug.charAt(0).toUpperCase() + slug.slice(1)} screenshot preview` });

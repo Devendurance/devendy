@@ -7,6 +7,14 @@ import metronHome from "@/assets/projects/metron-home.png";
 import fullroarHome from "@/assets/projects/fullroar-home.png";
 import vindexHome from "@/assets/projects/vindex-home.png";
 import sigillumHome from "@/assets/projects/sigillum-home.png";
+import januslabsHome from "@/assets/projects/januslabs-home.png";
+import vawchHome from "@/assets/projects/vawch-home.png";
+import solynHome from "@/assets/projects/solyn-home.png";
+import pluvioHome from "@/assets/projects/pluvio-home.png";
+import terraveinHome from "@/assets/projects/terravein-home.png";
+import steadyHome from "@/assets/projects/steady-home.png";
+import anghkooeyHome from "@/assets/projects/anghkooey-home.png";
+import reflexHome from "@/assets/projects/reflex-home.png";
 import nostosFullPage from "@/assets/projects/previews/nostos-full-page.webp";
 import omnisRouterFullPage from "@/assets/projects/previews/omnis-router-full-page.webp";
 import signalCityFullPage from "@/assets/projects/previews/signal-city-full-page.webp";
@@ -14,6 +22,14 @@ import providusFullPage from "@/assets/projects/previews/providus-full-page.webp
 import metronFullPage from "@/assets/projects/previews/metron-full-page.webp";
 import vindexFullPage from "@/assets/projects/previews/vindex-full-page.webp";
 import sigillumFullPage from "@/assets/projects/previews/sigillum-full-page.webp";
+import januslabsFullPage from "@/assets/projects/previews/januslabs-full-page.webp";
+import vawchFullPage from "@/assets/projects/previews/vawch-full-page.webp";
+import solynFullPage from "@/assets/projects/previews/solyn-full-page.webp";
+import pluvioFullPage from "@/assets/projects/previews/pluvio-full-page.webp";
+import terraveinFullPage from "@/assets/projects/previews/terravein-full-page.webp";
+import steadyFullPage from "@/assets/projects/previews/steady-full-page.webp";
+import anghkooeyFullPage from "@/assets/projects/previews/anghkooey-full-page.webp";
+import reflexFullPage from "@/assets/projects/previews/reflex-full-page.webp";
 
 type ProjectSeed = {
   title?: string;
@@ -137,6 +153,78 @@ export const projects: Project[] = [
     height: 978,
     liveUrl: "https://usemetron.vercel.app/",
     fullPage: { image: metronFullPage, alt: "Full-page capture of the Metron website showing pay-per-request API infrastructure and endpoint sections.", width: 1440, height: 4484 },
+  }),
+  listed("JanusLabs", false, undefined, {
+    oneLiner: "An independent ML-DSA-87 guardian for smart-contract upgrades.",
+    image: januslabsHome,
+    archiveAlt: "JanusLabs homepage showing the post-quantum upgrade guard headline and protocol navigation.",
+    width: 1440,
+    height: 900,
+    liveUrl: "https://januslabs.vercel.app/",
+    fullPage: { image: januslabsFullPage, alt: "Full-page capture of JanusLabs showing the guardian approval flow, attack drill, and protocol sections.", width: 1440, height: 5199 },
+  }),
+  listed("Vawch", false, undefined, {
+    oneLiner: "An invoice is a claim. Vawch makes it proof.",
+    image: vawchHome,
+    archiveAlt: "Vawch homepage showing the audit-grade accounts payable headline and accounts payable desk preview.",
+    width: 1440,
+    height: 900,
+    liveUrl: "https://tryvawch.vercel.app/",
+    fullPage: { image: vawchFullPage, alt: "Full-page capture of Vawch showing the problem, failure cases, workflow, and on-chain proof sections.", width: 1440, height: 5110 },
+  }),
+  listed("Solyn", false, undefined, {
+    oneLiner: "A non-custodial renewal safety net for on-chain commitments.",
+    image: solynHome,
+    archiveAlt: "Solyn homepage showing the renewal safety net headline and contract evidence.",
+    width: 1440,
+    height: 900,
+    liveUrl: "https://trysolyn.vercel.app/",
+    fullPage: { image: solynFullPage, alt: "Full-page capture of Solyn showing the problem, how it works, evidence, security, and testnet sections.", width: 1440, height: 7672 },
+  }),
+  listed("Pluvio", false, undefined, {
+    oneLiner: "Rain can't spoil your market day.",
+    image: pluvioHome,
+    archiveAlt: "Pluvio homepage showing the Oshodi Market afternoon rain cover offer and vendor demo.",
+    width: 1440,
+    height: 900,
+    liveUrl: "https://usepluvio.vercel.app/",
+    fullPage: { image: pluvioFullPage, alt: "Full-page capture of Pluvio showing the vendor desk, how it works, proof, and roadmap sections.", width: 1440, height: 7131 },
+  }),
+  listed("TERRAVEIN", false, undefined, {
+    oneLiner: "Dig deep. Glow brighter.",
+    image: terraveinHome,
+    archiveAlt: "TERRAVEIN gameplay screenshot showing the day 1 HUD and the opening chop wood tutorial prompt.",
+    width: 1440,
+    height: 900,
+    liveUrl: "https://devendurance.github.io/terra-vein/",
+    fullPage: { image: terraveinFullPage, alt: "Full-page capture of the TERRAVEIN gameplay view showing the day 1 HUD and chop wood tutorial prompt.", width: 1440, height: 900 },
+  }),
+  listed("Steady", false, undefined, {
+    oneLiner: "Private payroll with a public runway.",
+    image: steadyHome,
+    archiveAlt: "Steady homepage showing the private payroll on Tari Ootle headline and public runway.",
+    width: 1440,
+    height: 900,
+    liveUrl: "https://devendurance.github.io/steady/",
+    fullPage: { image: steadyFullPage, alt: "Full-page capture of Steady showing the payroll demo, public runway, and mainnet proof sections.", width: 1440, height: 3169 },
+  }),
+  listed("Anghkooey", false, undefined, {
+    oneLiner: "A personal AI concierge that remembers what matters.",
+    image: anghkooeyHome,
+    archiveAlt: "Anghkooey homepage showing the personal AI concierge headline and start-talking prompt.",
+    width: 1440,
+    height: 900,
+    liveUrl: "https://anghkooey.vercel.app/",
+    fullPage: { image: anghkooeyFullPage, alt: "Full-page capture of Anghkooey showing the concierge overview, privacy, and Telegram sections.", width: 1440, height: 8240 },
+  }),
+  listed("Reflex", false, undefined, {
+    oneLiner: "Your trading decisions have a memory.",
+    image: reflexHome,
+    archiveAlt: "Reflex homepage showing the decision intelligence headline and trade review interface.",
+    width: 1440,
+    height: 900,
+    liveUrl: "https://tryreflex.vercel.app/",
+    fullPage: { image: reflexFullPage, alt: "Full-page capture of Reflex showing the how it works, capabilities, and why Reflex sections.", width: 1440, height: 6161 },
   }),
   listed("FullRoar", false, undefined, {
     oneLiner: "Every match at full roar.",
