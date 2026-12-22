@@ -64,7 +64,7 @@ export const getStructuredData = (path: string) => {
     jobTitle: "Creative Engineer",
     description: siteMeta.description,
     knowsAbout: ["AI infrastructure", "Creative APIs", "AI media", "AI agents", "Model Context Protocol (MCP)", "Games", "Interactive prototypes", "Web3", "Developer tooling"],
-    sameAs: ["https://x.com/geniusendy", "https://github.com/Devendurance", "https://t.me/devendurance", "https://medium.com/@devendurance"],
+    sameAs: ["https://x.com/geniusendy", "https://github.com/Devendurance", "https://t.me/devendurance", "https://medium.com/@devendurance", "https://substack.com/@geniusendy"],
   };
   const website = {
     "@type": "WebSite",
