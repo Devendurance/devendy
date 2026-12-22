@@ -1,9 +1,9 @@
 export const siteMeta = {
   name: "Endurance Udoh",
   shortName: "Endy",
-  title: "Endy | AI infrastructure, agentic engineering, and developer adoption",
+  title: "Endy | Creative Engineer working with AI and creative APIs",
   description:
-    "Endy builds with emerging AI infrastructure, helps developers understand complex systems, and turns learning into products, tooling, and evidence.",
+    "Endy is a creative engineer building with emerging AI and creative APIs, then sharing prototypes, games, demos, guides, and the engineering behind them.",
   siteUrl: import.meta.env.VITE_SITE_URL || "http://localhost:5173",
   socialImage: "/og-cover.svg",
   links: {

@@ -76,7 +76,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <main id="main-content" ref={mainRef} tabIndex={-1}>{children}</main>
       <footer className="site-footer">
         <div>
-          <p className="footer-signoff">Build first. Verify what works. Teach from the evidence.</p>
+          <p className="footer-signoff">Build the thing. Find the edge. Show the path.</p>
           <p className="footer-small">© {new Date().getFullYear()} Endurance Udoh</p>
         </div>
         <div className="footer-links">

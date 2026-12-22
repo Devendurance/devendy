@@ -2,25 +2,50 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 test("homepage exposes the evidence-led navigation and work CTA", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /I build with emerging AI infrastructure/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "I build with emerging AI and creative APIs, from media experiments to systems people can inspect." })).toBeVisible();
   await expect(page.getByText("ENDURANCE UDOH", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Endurance Udoh home" })).toBeVisible();
-  await expect(page.getByText("A small, deliberate set of projects I have worked on. The archive keeps the full record of everything I have built.", { exact: true })).toBeVisible();
-  await expect(page.getByText("Guides, reviews, build logs and games from learning by building live here.", { exact: true })).toBeVisible();
-  await expect(page.getByText("AI INFRASTRUCTURE", { exact: true })).toBeVisible();
-  await expect(page.getByText("AGENTIC SYSTEMS", { exact: true })).toBeVisible();
-  await expect(page.getByText("DEVELOPER ADOPTION", { exact: true })).toBeVisible();
+  await expect(page.getByText("CREATIVE ENGINEER / CREATIVE TECHNOLOGIST", { exact: true })).toBeVisible();
+  await expect(page.getByText("The work ranges from payment flows and market interfaces to AI agents, games, and interactive prototypes. Five projects are featured here, with 17 listed projects in the archive. These are project entries, not full case studies.", { exact: true })).toBeVisible();
+  await expect(page.getByText("The other half is making the path usable for someone else. This archive includes 11 contributions: an upstream TelePi v0.5.0 contribution, guides, reviews, build logs, and games that show what happened when a tool met a real task.", { exact: true })).toBeVisible();
+  await expect(page.getByText("AI + CREATIVE APIS", { exact: true })).toBeVisible();
+  await expect(page.getByText("GAMES + INTERACTIVE PROTOTYPES", { exact: true })).toBeVisible();
+  await expect(page.getByText("DEMO FILMS + BREAKDOWNS", { exact: true })).toBeVisible();
+  await expect(page.getByText("AI INFRASTRUCTURE + DEVELOPER TOOLS", { exact: true })).toBeVisible();
+  await expect(page.getByText("17 LISTED PROJECTS / 5 FEATURED", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Creative work with an engineering spine." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Build the thing. Find the edge. Show the path." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The build is only half the work." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Building something worth showing?" })).toBeVisible();
   await expect(page.locator(".hero-section img")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /View all work/i })).toHaveAttribute("href", "/work");
   await expect(page.locator(".hero-section").getByRole("link", { name: /See the work/i })).toHaveCount(1);
   const ctaBox = await page.locator(".hero-section").getByRole("link", { name: /See the work/i }).boundingBox();
   expect(ctaBox?.height).toBeGreaterThanOrEqual(44);
-  await expect(page.getByRole("link", { name: "Contributions" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Contributions", exact: true })).toBeVisible();
   await expect(page.locator(".contribution-strip-item")).toHaveCount(3);
   await expect(page.locator(".contribution-strip-item").first().locator("p.annotation")).toHaveText("OPEN SOURCE · 2026");
   await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute("href", "/favicon.ico");
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
   await expect(page.locator(".site-footer").getByRole("link", { name: "X" })).toHaveAttribute("href", "https://x.com/geniusendy");
+});
+
+test("about page presents the creative engineering story with its three CTAs", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.getByText("ABOUT / CREATIVE ENGINEERING", { exact: true })).toBeVisible();
+  await expect(page.getByText("THE SHORT VERSION", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "I build with new tools until they become something people can see, use, or learn from." })).toBeVisible();
+  await expect(page.getByText("I am Endy, a creative engineer working with emerging AI and creative APIs. My work moves through image, video, audio, agent, and MCP tools, then lands as prototypes, games, demos, breakdowns, and guides.", { exact: true })).toBeVisible();
+  await expect(page.getByText("The creative surface is the entry point, not the whole story. Underneath it is engineering work across AI infrastructure, Web3, RWA, DeFi, and fintech. That depth matters because a compelling demo still has to survive APIs, state, failure modes, deployment, and the constraints of the tools available.", { exact: true })).toBeVisible();
+  await expect(page.getByText("DevRel is how the work travels. I publish guides, reviews, build logs, open-source contributions, and game experiments so another developer can see what happened, where it broke, and what to try next. I am building toward creative engineering and creative technology roles inside AI media or AI infrastructure labs.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Start with a real artifact." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Stay close to the sharp edge." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Teach from what happened." })).toBeVisible();
+  const actions = page.locator(".about-actions");
+  await expect(actions.getByRole("link", { name: "See the work" })).toHaveAttribute("href", "/work");
+  await expect(actions.getByRole("link", { name: "Browse contributions" })).toHaveAttribute("href", "/contributions");
+  await expect(actions.getByRole("link", { name: "Start a conversation" })).toHaveAttribute("href", "/contact");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
 });
 
 test("featured work is a selectable stack with verified live links", async ({ page }) => {
@@ -77,7 +102,7 @@ test("hero stays within the viewport and respects reduced motion", async ({ page
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await expect(page.getByRole("heading", { name: /I build with emerging AI infrastructure/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "I build with emerging AI and creative APIs, from media experiments to systems people can inspect." })).toBeVisible();
     await expect(page.getByRole("tabpanel")).toBeVisible();
   }
 });
