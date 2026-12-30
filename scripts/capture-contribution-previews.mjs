@@ -19,6 +19,7 @@ const xPosts = [
   { slug: "reasonbot-spec-ad", statusId: "2134958232338903370" },
   { slug: "openbot-character-studies", statusId: "2135014807371931833" },
   { slug: "starglade", statusId: "2133279901847351666" },
+  { slug: "beancat-ai-review", statusId: "2135150698363015186" },
 ];
 
 const pageSources = [

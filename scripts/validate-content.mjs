@@ -154,6 +154,7 @@ const contributionUrls = [
   "https://x.com/geniusendy/status/2134958232338903370",
   "https://x.com/geniusendy/status/2135014807371931833",
   "https://x.com/geniusendy/status/2133279901847351666",
+  "https://x.com/geniusendy/status/2135150698363015186",
 ];
 for (const url of contributionUrls) {
   if (!contributionSource.includes(url)) violations.push(`missing contribution source link: ${url}`);

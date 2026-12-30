@@ -190,7 +190,7 @@ describe("portfolio content selectors", () => {
 });
 
 describe("contribution archive selectors", () => {
-  it("lists the sixteen published contributions in editorial order", () => {
+  it("lists the seventeen published contributions in editorial order", () => {
     expect(getPublishedContributions().map((contribution) => contribution.slug)).toEqual([
       "telepi-v050-model-discovery",
       "pi-antigravity-opencode-telegram",
@@ -208,6 +208,7 @@ describe("contribution archive selectors", () => {
       "reasonbot-spec-ad",
       "openbot-character-studies",
       "starglade",
+      "beancat-ai-review",
     ]);
   });
 
@@ -283,5 +284,15 @@ describe("contribution archive selectors", () => {
     const games = getPublishedContributions().filter((contribution) => contribution.type === "game");
     expect(games.map((contribution) => contribution.slug)).toEqual(["league-of-sorcerers", "chog-royale", "starglade"]);
     expect(getVerifiedContributionLinks(games[2])[0].href).toBe("https://x.com/geniusendy/status/2133279901847351666");
+  });
+
+  it("files the Beancat AI review under reviews with a link to the commercial", () => {
+    const review = getPublishedContributions().find((contribution) => contribution.slug === "beancat-ai-review")!;
+    expect(review.type).toBe("review");
+    expect(getContributionPreviewKind(review)).toBe("post-media");
+    expect(getVerifiedContributionLinks(review).map((link) => link.href)).toEqual([
+      "https://x.com/geniusendy/status/2135150698363015186",
+      "https://x.com/geniusendy/status/2135138648307998959",
+    ]);
   });
 });

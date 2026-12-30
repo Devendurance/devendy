@@ -15,6 +15,7 @@ import openbotBtsCard from "@/assets/contributions/openbot-commercial-bts-card.w
 import reasonbotSpecCard from "@/assets/contributions/reasonbot-spec-ad-card.webp";
 import openbotCharacterCard from "@/assets/contributions/openbot-character-studies-card.webp";
 import stargladeCard from "@/assets/contributions/starglade-card.webp";
+import beancatReviewCard from "@/assets/contributions/beancat-ai-review-card.webp";
 import sorcerersFullPage from "@/assets/contributions/previews/league-of-sorcerers-full-page.webp";
 import minervaFullPage from "@/assets/contributions/previews/minerva-empire-full-page.webp";
 import telepiReleaseFullPage from "@/assets/contributions/previews/telepi-v050-release-full-page.webp";
@@ -401,6 +402,29 @@ export const contributions: Contribution[] = [
       alt: "Starglade 1v1 pixel-art battle arena gameplay with characters fighting around a crystal core.",
       width: 1200,
       height: 675,
+      verification: "verified",
+    },
+    verification: "verified",
+  },
+  {
+    slug: "beancat-ai-review",
+    title: "Beancat AI review",
+    type: "review",
+    year: "2026",
+    status: "published",
+    summary:
+      "A first review of Beancat AI: Director Mode has Claude plan storyboards, per-scene camera angles and reference matching before generation, then locates and fixes mistakes in a clip instead of regenerating the whole video.",
+    stack: ["Beancat AI", "Claude"],
+    previewKind: "post-media",
+    links: [
+      { label: "Read the review", href: "https://x.com/geniusendy/status/2135150698363015186", kind: "article", verification: "verified" },
+      { label: "Watch the OpenBot commercial", href: "https://x.com/geniusendy/status/2135138648307998959", kind: "reference", verification: "verified" },
+    ],
+    visual: {
+      src: beancatReviewCard,
+      alt: "Beancat AI review post showing the OpenBot spec commercial video produced with the tool.",
+      width: 854,
+      height: 480,
       verification: "verified",
     },
     verification: "verified",

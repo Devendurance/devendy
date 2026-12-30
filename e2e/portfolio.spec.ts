@@ -7,7 +7,7 @@ test("homepage exposes the evidence-led navigation and work CTA", async ({ page 
   await expect(page.getByRole("link", { name: "Endurance Udoh home" })).toBeVisible();
   await expect(page.getByText("CREATIVE ENGINEER / CREATIVE TECHNOLOGIST", { exact: true })).toBeVisible();
   await expect(page.getByText("The work ranges from payment flows and market interfaces to AI agents, games, and interactive prototypes. Five projects are featured here, with 20 listed projects in the archive. These are project entries, not full case studies.", { exact: true })).toBeVisible();
-  await expect(page.getByText("The other half is making the path usable for someone else. This archive includes 16 contributions: an upstream TelePi v0.5.0 contribution, guides, reviews, build logs, AI generations, and games that show what happened when a tool met a real task.", { exact: true })).toBeVisible();
+  await expect(page.getByText("The other half is making the path usable for someone else. This archive includes 17 contributions: an upstream TelePi v0.5.0 contribution, guides, reviews, build logs, AI generations, and games that show what happened when a tool met a real task.", { exact: true })).toBeVisible();
   await expect(page.getByText("AI + CREATIVE APIS", { exact: true })).toBeVisible();
   await expect(page.getByText("GAMES + INTERACTIVE PROTOTYPES", { exact: true })).toBeVisible();
   await expect(page.getByText("DEMO FILMS + BREAKDOWNS", { exact: true })).toBeVisible();
@@ -497,9 +497,9 @@ test.describe("touch scrolling over preview cards", () => {
 test("contribution archive renders verified previews and the itch embed", async ({ page }) => {
   await page.goto("/contributions");
   await expect(page.getByRole("heading", { name: "Useful work upstream." })).toBeVisible();
-  await expect(page.locator(".contribution-card")).toHaveCount(16);
-  await expect(page.locator(".contribution-card .project-gallery-trigger")).toHaveCount(16);
-  await expect(page.getByText("16 contributions listed")).toBeVisible();
+  await expect(page.locator(".contribution-card")).toHaveCount(17);
+  await expect(page.locator(".contribution-card .project-gallery-trigger")).toHaveCount(17);
+  await expect(page.getByText("17 contributions listed")).toBeVisible();
 
   const itchCard = page.locator('[data-contribution-slug="league-of-sorcerers"]');
   const itchLink = itchCard.getByRole("link", { name: /Play on itch.io/i });
@@ -521,7 +521,7 @@ test("contribution archive renders verified previews and the itch embed", async 
 test("contribution categories filter the archive and keep counts", async ({ page }) => {
   await page.goto("/contributions");
   await expect(page.locator(".contribution-filter")).toHaveCount(7);
-  await expect(page.getByRole("button", { name: "All 16" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "All 17" })).toHaveAttribute("aria-pressed", "true");
 
   await page.getByRole("button", { name: "Open source 1" }).click();
   await expect(page.getByRole("button", { name: "Open source 1" })).toHaveAttribute("aria-pressed", "true");
@@ -540,14 +540,19 @@ test("contribution categories filter the archive and keep counts", async ({ page
   await page.getByRole("button", { name: "Tutorials 4" }).click();
   await expect(page.locator(".contribution-card")).toHaveCount(4);
 
-  await page.getByRole("button", { name: "All 16" }).click();
-  await expect(page.locator(".contribution-card")).toHaveCount(16);
+  await page.getByRole("button", { name: "Reviews 4" }).click();
+  await expect(page.locator(".contribution-card")).toHaveCount(4);
+  await expect(page.locator('[data-contribution-slug="beancat-ai-review"]')).toBeVisible();
+  await expect(page.locator(".contribution-card .project-state").last()).toHaveText("REVIEW · 2026");
+
+  await page.getByRole("button", { name: "All 17" }).click();
+  await expect(page.locator(".contribution-card")).toHaveCount(17);
 });
 
 test("contribution previews stay readable on mobile and at 200 percent zoom", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/contributions");
-  await expect(page.locator(".contribution-card")).toHaveCount(16);
+  await expect(page.locator(".contribution-card")).toHaveCount(17);
   expect(await page.locator(".contribution-grid").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length)).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
