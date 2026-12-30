@@ -15,7 +15,7 @@ const routeTitles: Record<string, string> = {
 
 const routeDescriptions: Record<string, string> = {
   "/work": "The full work archive of Endurance Udoh (Endy): listed projects across AI agents, creative APIs, payment flows, market interfaces, games, and interactive prototypes.",
-  "/contributions": "Guides, reviews, build logs, games, and open-source contributions by Endy (Endurance Udoh) that show what happened when a tool met a real task.",
+  "/contributions": "Guides, reviews, build logs, AI generations, games, and open-source contributions by Endy (Endurance Udoh) that show what happened when a tool met a real task.",
   "/about": "About Endurance Udoh (Endy): a creative engineer working with emerging AI and creative APIs across image, video, audio, agent, and MCP tools.",
   "/contact": "Send Endy a note about AI media, creative APIs, agents, developer tools, or a collaboration worth building.",
 };

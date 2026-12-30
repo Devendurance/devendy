@@ -10,6 +10,11 @@ import minervaCard from "@/assets/contributions/minerva-empire-card.webp";
 import minervaBuildCard from "@/assets/contributions/minerva-empire-build-log-card.webp";
 import chogCard from "@/assets/contributions/chog-royale-card.webp";
 import telepiReleaseCard from "@/assets/contributions/telepi-v050-release-card.webp";
+import openbotSpecCard from "@/assets/contributions/openbot-spec-commercial-card.webp";
+import openbotBtsCard from "@/assets/contributions/openbot-commercial-bts-card.webp";
+import reasonbotSpecCard from "@/assets/contributions/reasonbot-spec-ad-card.webp";
+import openbotCharacterCard from "@/assets/contributions/openbot-character-studies-card.webp";
+import stargladeCard from "@/assets/contributions/starglade-card.webp";
 import sorcerersFullPage from "@/assets/contributions/previews/league-of-sorcerers-full-page.webp";
 import minervaFullPage from "@/assets/contributions/previews/minerva-empire-full-page.webp";
 import telepiReleaseFullPage from "@/assets/contributions/previews/telepi-v050-release-full-page.webp";
@@ -286,6 +291,116 @@ export const contributions: Contribution[] = [
       alt: "CHog Royale trailer frame showing the card and tower strategy game battlefield.",
       width: 1600,
       height: 900,
+      verification: "verified",
+    },
+    verification: "verified",
+  },
+  {
+    slug: "openbot-spec-commercial",
+    title: "OpenBot spec feature commercial",
+    type: "ai-generation",
+    year: "2026",
+    status: "published",
+    summary:
+      "A 42-second spec feature commercial for OpenBot, made with Muse Image 2 in CapCut Design Studio, plus Muse Video 2 and Happy Wan on Beancat AI.",
+    stack: ["Muse Image 2", "Muse Video 2", "Happy Wan", "CapCut", "Beancat AI"],
+    previewKind: "post-media",
+    links: [
+      { label: "Watch the commercial", href: "https://x.com/geniusendy/status/2135138648307998959", kind: "article", verification: "verified" },
+    ],
+    visual: {
+      src: openbotSpecCard,
+      alt: "Frame from the OpenBot spec feature commercial showing a white car on a forest mountain road.",
+      width: 854,
+      height: 480,
+      verification: "verified",
+    },
+    verification: "verified",
+  },
+  {
+    slug: "openbot-commercial-bts",
+    title: "OpenBot commercial: behind the scenes",
+    type: "ai-generation",
+    year: "2026",
+    status: "published",
+    summary:
+      "Alternate Kling 4.5 Preview generations from Higgsfield made while exploring the OpenBot spec commercial, posted as behind-the-scenes cuts that did not make the final to keep OpenBot's real branding.",
+    stack: ["Kling 4.5 Preview", "Higgsfield"],
+    previewKind: "post-media",
+    links: [
+      { label: "Watch the BTS", href: "https://x.com/geniusendy/status/2135397450336600083", kind: "article", verification: "verified" },
+    ],
+    visual: {
+      src: openbotBtsCard,
+      alt: "Behind-the-scenes Kling generation for the OpenBot commercial showing a car on a dirt mountain road with the caption the world does not wait.",
+      width: 848,
+      height: 480,
+      verification: "verified",
+    },
+    verification: "verified",
+  },
+  {
+    slug: "reasonbot-spec-ad",
+    title: "Reasonbot 50-second spec ad",
+    type: "ai-generation",
+    year: "2026",
+    status: "published",
+    summary:
+      "A 50-second spec ad for Reasonbot, with images from ChatGPT Image 2.6 Sunburst via CapCut AI, sound and narration from ElevenCreative, and animation from Muse Video 2.",
+    stack: ["CapCut AI", "ElevenCreative", "Muse Video 2"],
+    previewKind: "post-media",
+    links: [
+      { label: "Watch the spec ad", href: "https://x.com/geniusendy/status/2134958232338903370", kind: "article", verification: "verified" },
+    ],
+    visual: {
+      src: reasonbotSpecCard,
+      alt: "Frame from the Reasonbot spec ad showing a stone cottage with warm windows at dusk.",
+      width: 1200,
+      height: 675,
+      verification: "verified",
+    },
+    verification: "verified",
+  },
+  {
+    slug: "openbot-character-studies",
+    title: "OpenBot commercial: character studies",
+    type: "ai-generation",
+    year: "2026",
+    status: "published",
+    summary:
+      "Hand-drawn character directions explored for the OpenBot spec commercial, comparing GPT Image 2.6 Sunburst, Muse Image 2 and Seedream 5.5, all created in CapCut AI.",
+    stack: ["CapCut AI", "GPT Image 2.6 Sunburst", "Muse Image 2", "Seedream 5.5"],
+    previewKind: "post-media",
+    links: [
+      { label: "See the character studies", href: "https://x.com/geniusendy/status/2135014807371931833", kind: "article", verification: "verified" },
+    ],
+    visual: {
+      src: openbotCharacterCard,
+      alt: "Three hand-drawn character illustration directions for the OpenBot commercial, generated with GPT Image 2.6 Sunburst, Muse Image 2 and Seedream 5.5.",
+      width: 1600,
+      height: 900,
+      verification: "verified",
+    },
+    verification: "verified",
+  },
+  {
+    slug: "starglade",
+    title: "Starglade",
+    type: "game",
+    year: "2026",
+    status: "published",
+    summary:
+      "A 1v1 pixel-art battle arena game built in 4 hours with DeepSeek V4.1 Flash and Nano Banana 3 on fal, by pointing an agent at a published workflow and asking it to build the same game.",
+    stack: ["DeepSeek V4.1 Flash", "Nano Banana 3", "fal"],
+    previewKind: "post-media",
+    links: [
+      { label: "See the build post", href: "https://x.com/geniusendy/status/2133279901847351666", kind: "article", verification: "verified" },
+    ],
+    visual: {
+      src: stargladeCard,
+      alt: "Starglade 1v1 pixel-art battle arena gameplay with characters fighting around a crystal core.",
+      width: 1200,
+      height: 675,
       verification: "verified",
     },
     verification: "verified",

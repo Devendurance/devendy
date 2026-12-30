@@ -18,6 +18,7 @@ const contributionLabels: Record<Contribution["type"], string> = {
   review: "REVIEW",
   "build-log": "BUILD LOG",
   game: "GAME",
+  "ai-generation": "AI GENERATION",
   oss: "OPEN SOURCE",
 };
 

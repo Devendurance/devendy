@@ -15,6 +15,7 @@ const contributionFilters: { value: ContributionFilter; label: string }[] = [
   { value: "review", label: "Reviews" },
   { value: "build-log", label: "Build logs" },
   { value: "game", label: "Games" },
+  { value: "ai-generation", label: "AI generations" },
   { value: "oss", label: "Open source" },
 ];
 
@@ -37,7 +38,7 @@ export default function Contributions() {
         <SectionHeading
           eyebrow="contribution archive / 01"
           title="Useful work upstream."
-          intro="Guides, reviews, build logs, games and open-source contributions made while learning the tooling. Every entry opens a captured page, and the games add an interactive embed where the host allows it."
+          intro="Guides, reviews, build logs, AI generations, games and open-source contributions made while learning the tooling. Every entry opens a captured preview, and the games add an interactive embed where the host allows it."
         />
         <div className="archive-intro">
           <span>{contributionList.length} contributions listed</span>

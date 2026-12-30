@@ -79,7 +79,7 @@ export type Project = {
   };
 };
 
-export type ContributionType = "tutorial" | "review" | "build-log" | "game" | "oss";
+export type ContributionType = "tutorial" | "review" | "build-log" | "game" | "ai-generation" | "oss";
 export type ContributionPreviewKind = "embed" | "post-media" | "page-capture";
 
 export type ContributionLink = {

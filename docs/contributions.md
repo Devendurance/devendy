@@ -289,7 +289,7 @@ The archive is live at `/contributions` and backed by `src/content/contributions
 type Contribution = {
   slug: string;
   title: string;
-  type: "tutorial" | "review" | "build-log" | "game";
+  type: "tutorial" | "review" | "build-log" | "game" | "ai-generation" | "oss";
   year: string;
   status: "draft" | "published";
   summary: string;
@@ -301,6 +301,8 @@ type Contribution = {
   verification: VerificationStatus;
 };
 ```
+
+The archive filters by category on the page: tutorials, reviews, build logs, games, AI generations (generated video, character and spec work), and open source.
 
 ## Preview rules
 

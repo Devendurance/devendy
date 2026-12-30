@@ -149,6 +149,11 @@ const contributionUrls = [
   "https://opengame.io/@geniusendy/minerva-empire",
   "https://github.com/benedict2310/TelePi/releases/tag/v0.5.0",
   "https://github.com/benedict2310/TelePi/pull/34",
+  "https://x.com/geniusendy/status/2135138648307998959",
+  "https://x.com/geniusendy/status/2135397450336600083",
+  "https://x.com/geniusendy/status/2134958232338903370",
+  "https://x.com/geniusendy/status/2135014807371931833",
+  "https://x.com/geniusendy/status/2133279901847351666",
 ];
 for (const url of contributionUrls) {
   if (!contributionSource.includes(url)) violations.push(`missing contribution source link: ${url}`);

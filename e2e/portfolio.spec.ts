@@ -7,7 +7,7 @@ test("homepage exposes the evidence-led navigation and work CTA", async ({ page 
   await expect(page.getByRole("link", { name: "Endurance Udoh home" })).toBeVisible();
   await expect(page.getByText("CREATIVE ENGINEER / CREATIVE TECHNOLOGIST", { exact: true })).toBeVisible();
   await expect(page.getByText("The work ranges from payment flows and market interfaces to AI agents, games, and interactive prototypes. Five projects are featured here, with 20 listed projects in the archive. These are project entries, not full case studies.", { exact: true })).toBeVisible();
-  await expect(page.getByText("The other half is making the path usable for someone else. This archive includes 11 contributions: an upstream TelePi v0.5.0 contribution, guides, reviews, build logs, and games that show what happened when a tool met a real task.", { exact: true })).toBeVisible();
+  await expect(page.getByText("The other half is making the path usable for someone else. This archive includes 16 contributions: an upstream TelePi v0.5.0 contribution, guides, reviews, build logs, AI generations, and games that show what happened when a tool met a real task.", { exact: true })).toBeVisible();
   await expect(page.getByText("AI + CREATIVE APIS", { exact: true })).toBeVisible();
   await expect(page.getByText("GAMES + INTERACTIVE PROTOTYPES", { exact: true })).toBeVisible();
   await expect(page.getByText("DEMO FILMS + BREAKDOWNS", { exact: true })).toBeVisible();
@@ -37,7 +37,7 @@ test("about page presents the creative engineering story with its three CTAs", a
   await expect(page.getByRole("heading", { name: "I build with new tools until they become something people can see, use, or learn from." })).toBeVisible();
   await expect(page.getByText("I am Endy, a creative engineer working with emerging AI and creative APIs. My work moves through image, video, audio, agent, and MCP tools, then lands as prototypes, games, demos, breakdowns, and guides.", { exact: true })).toBeVisible();
   await expect(page.getByText("The creative surface is the entry point, not the whole story. Underneath it is engineering work across AI infrastructure, Web3, RWA, DeFi, and fintech. That depth matters because a compelling demo still has to survive APIs, state, failure modes, deployment, and the constraints of the tools available.", { exact: true })).toBeVisible();
-  await expect(page.getByText("DevRel is how the work travels. I publish guides, reviews, build logs, open-source contributions, and game experiments so another developer can see what happened, where it broke, and what to try next. I am building toward creative engineering and creative technology roles inside AI media or AI infrastructure labs.", { exact: true })).toBeVisible();
+  await expect(page.getByText("DevRel is how the work travels. I publish guides, reviews, build logs, AI generations, open-source contributions, and game experiments so another developer can see what happened, where it broke, and what to try next. I am building toward creative engineering and creative technology roles inside AI media or AI infrastructure labs.", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Start with a real artifact." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Stay close to the sharp edge." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Teach from what happened." })).toBeVisible();
@@ -497,9 +497,9 @@ test.describe("touch scrolling over preview cards", () => {
 test("contribution archive renders verified previews and the itch embed", async ({ page }) => {
   await page.goto("/contributions");
   await expect(page.getByRole("heading", { name: "Useful work upstream." })).toBeVisible();
-  await expect(page.locator(".contribution-card")).toHaveCount(11);
-  await expect(page.locator(".contribution-card .project-gallery-trigger")).toHaveCount(11);
-  await expect(page.getByText("11 contributions listed")).toBeVisible();
+  await expect(page.locator(".contribution-card")).toHaveCount(16);
+  await expect(page.locator(".contribution-card .project-gallery-trigger")).toHaveCount(16);
+  await expect(page.getByText("16 contributions listed")).toBeVisible();
 
   const itchCard = page.locator('[data-contribution-slug="league-of-sorcerers"]');
   const itchLink = itchCard.getByRole("link", { name: /Play on itch.io/i });
@@ -520,8 +520,8 @@ test("contribution archive renders verified previews and the itch embed", async 
 
 test("contribution categories filter the archive and keep counts", async ({ page }) => {
   await page.goto("/contributions");
-  await expect(page.locator(".contribution-filter")).toHaveCount(6);
-  await expect(page.getByRole("button", { name: "All 11" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".contribution-filter")).toHaveCount(7);
+  await expect(page.getByRole("button", { name: "All 16" })).toHaveAttribute("aria-pressed", "true");
 
   await page.getByRole("button", { name: "Open source 1" }).click();
   await expect(page.getByRole("button", { name: "Open source 1" })).toHaveAttribute("aria-pressed", "true");
@@ -529,21 +529,25 @@ test("contribution categories filter the archive and keep counts", async ({ page
   await expect(page.locator('[data-contribution-slug="telepi-v050-model-discovery"]')).toBeVisible();
   await expect(page.locator(".contribution-card .project-state")).toHaveText("OPEN SOURCE · 2026");
 
-  await page.getByRole("button", { name: "Games 2" }).click();
-  await expect(page.locator(".contribution-card")).toHaveCount(2);
+  await page.getByRole("button", { name: "Games 3" }).click();
+  await expect(page.locator(".contribution-card")).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Open source 1" })).toHaveAttribute("aria-pressed", "false");
+
+  await page.getByRole("button", { name: "AI generations 4" }).click();
+  await expect(page.locator(".contribution-card")).toHaveCount(4);
+  await expect(page.locator(".contribution-card .project-state").first()).toHaveText("AI GENERATION · 2026");
 
   await page.getByRole("button", { name: "Tutorials 4" }).click();
   await expect(page.locator(".contribution-card")).toHaveCount(4);
 
-  await page.getByRole("button", { name: "All 11" }).click();
-  await expect(page.locator(".contribution-card")).toHaveCount(11);
+  await page.getByRole("button", { name: "All 16" }).click();
+  await expect(page.locator(".contribution-card")).toHaveCount(16);
 });
 
 test("contribution previews stay readable on mobile and at 200 percent zoom", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/contributions");
-  await expect(page.locator(".contribution-card")).toHaveCount(11);
+  await expect(page.locator(".contribution-card")).toHaveCount(16);
   expect(await page.locator(".contribution-grid").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length)).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 

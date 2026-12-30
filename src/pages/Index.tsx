@@ -12,6 +12,7 @@ const contributionTypeLabels = {
   review: "REVIEW",
   "build-log": "BUILD LOG",
   game: "GAME",
+  "ai-generation": "AI GENERATION",
   oss: "OPEN SOURCE",
 } as const;
 
@@ -61,7 +62,7 @@ export default function Index() {
         </EditorialFrame>
 
         <EditorialFrame label="CONTRIBUTIONS" className={contributions.length === 0 ? "empty-frame" : undefined}>
-          <SectionHeading title="The build is only half the work." intro={`The other half is making the path usable for someone else. This archive includes ${contributions.length} contributions: an upstream TelePi v0.5.0 contribution, guides, reviews, build logs, and games that show what happened when a tool met a real task.`} />
+          <SectionHeading title="The build is only half the work." intro={`The other half is making the path usable for someone else. This archive includes ${contributions.length} contributions: an upstream TelePi v0.5.0 contribution, guides, reviews, build logs, AI generations, and games that show what happened when a tool met a real task.`} />
           {contributions.length === 0 ? <div className="empty-state"><p className="empty-state-title">The contribution log is being assembled.</p><Link className="text-link" to="/contributions">Browse contributions <ArrowUpRight size={15} aria-hidden="true" /></Link></div> : (
             <>
               <div className="contribution-strip">

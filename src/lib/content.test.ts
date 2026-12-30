@@ -190,7 +190,7 @@ describe("portfolio content selectors", () => {
 });
 
 describe("contribution archive selectors", () => {
-  it("lists the eleven published contributions in editorial order", () => {
+  it("lists the sixteen published contributions in editorial order", () => {
     expect(getPublishedContributions().map((contribution) => contribution.slug)).toEqual([
       "telepi-v050-model-discovery",
       "pi-antigravity-opencode-telegram",
@@ -203,6 +203,11 @@ describe("contribution archive selectors", () => {
       "kaigen-3d-minerva-empire",
       "minerva-empire-build-log",
       "chog-royale",
+      "openbot-spec-commercial",
+      "openbot-commercial-bts",
+      "reasonbot-spec-ad",
+      "openbot-character-studies",
+      "starglade",
     ]);
   });
 
@@ -256,5 +261,27 @@ describe("contribution archive selectors", () => {
     expect(getContributionPreviewKind(bySlug("league-of-sorcerers"))).toBe("embed");
     expect(getContributionPreviewKind(bySlug("kaigen-3d-minerva-empire"))).toBe("page-capture");
     expect(getContributionPreviewKind(bySlug("openbot-setup-guide"))).toBe("post-media");
+  });
+
+  it("groups AI generations under their own category with verified post media", () => {
+    const aiGenerations = getPublishedContributions().filter((contribution) => contribution.type === "ai-generation");
+    expect(aiGenerations.map((contribution) => contribution.slug)).toEqual([
+      "openbot-spec-commercial",
+      "openbot-commercial-bts",
+      "reasonbot-spec-ad",
+      "openbot-character-studies",
+    ]);
+    for (const contribution of aiGenerations) {
+      const visual = getContributionVisual(contribution);
+      expect(visual?.verification).toBe("verified");
+      expect(visual?.alt.length).toBeGreaterThan(0);
+      expect(getContributionPreviewKind(contribution)).toBe("post-media");
+    }
+  });
+
+  it("keeps Starglade alongside the other games", () => {
+    const games = getPublishedContributions().filter((contribution) => contribution.type === "game");
+    expect(games.map((contribution) => contribution.slug)).toEqual(["league-of-sorcerers", "chog-royale", "starglade"]);
+    expect(getVerifiedContributionLinks(games[2])[0].href).toBe("https://x.com/geniusendy/status/2133279901847351666");
   });
 });
